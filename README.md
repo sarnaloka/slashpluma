@@ -11,8 +11,9 @@ Procesador de textos de la familia **/23**: una PWA que funciona sin conexión, 
 ## Cómo está hecha
 
 - `index.html`: la estructura. `css/app.css` (todo el estilo) y `css/temas.css` (oscuro y clásico).
-- `js/`, cargados en este orden: `nucleo` (atajos, preferencias, tema, avisos) → `interfaz` (menús y fichas) → `editor` (el documento, formato, listas, deshacer propio, pegar limpio) → `paginas` (hojas, cortes, zoom, vista móvil) → `insertar` (tablas, imágenes, enlaces) → `buscar` → `formatos` (.prtf, .docx, .odt, .txt, .md, .html) → `archivo` (nuevo, abrir, guardar, copia de seguridad) → `sobre` (versión, novedades, apariencia) → `arranque` (lo último).
-- `vendor/`: JSZip y las letras Figtree y Geist Mono.
+- `js/`, cargados en este orden: `nucleo` (atajos, preferencias, tema, avisos) → `interfaz` (menús y fichas) → `editor` (el esquema de ProseMirror, órdenes de formato, teclas, pegar limpio) → `paginas` (hojas, cortes, zoom, vista móvil) → `insertar` (tablas, imágenes, enlaces) → `buscar` → `formatos` (.prtf, .docx, .odt, .txt, .md, .html) → `archivo` (nuevo, abrir, guardar, copia de seguridad) → `imprimir` (Paged.js) → `sobre` (versión, novedades, apariencia) → `arranque` (lo último).
+- `vendor/`: piezas libres, todas dentro de la app: **ProseMirror** (`prosemirror.js`, el motor de edición), **Paged.js** (`paged.min.js`, las hojas al imprimir), **JSZip** y las letras Figtree y Geist Mono.
+- `construir/motor/`: de dónde sale `vendor/prosemirror.js`. Para actualizarlo: `cd construir/motor && npm install && npm run build`.
 - `sw.js`: modo sin conexión. **Si añades un archivo, ponlo también en su lista.**
 
 ## Versión nueva

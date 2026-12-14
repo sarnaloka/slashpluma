@@ -9,5 +9,5 @@ for f in $(grep -oE '(href|src)="[^"]+\.(css|js|svg|png|json)"' index.html | cut
   grep -q "'./$f'" sw.js || { echo "✗ falta en sw.js: $f"; exit 1; }
 done; echo "✓ lista sin conexión completa"
 python3 -m http.server 8777 >/dev/null 2>&1 & S=$!; sleep 1
-python3 pruebas/editor.py && python3 pruebas/formatos.py; R=$?
+python3 pruebas/editor.py && python3 pruebas/formatos.py && python3 pruebas/imprimir.py; R=$?
 kill $S; exit $R

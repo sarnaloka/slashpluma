@@ -4,9 +4,16 @@
 const PAPER = { A4: [210, 297], Carta: [215.9, 279.4], Oficio: [215.9, 355.6], A5: [148, 210] };
 const GAP = 28; // separación entre hojas, en píxeles de documento
 const zoomer = $('#zoomer'), sheetsEl = $('#sheets');
+/* Los empujones de las hojas son decoraciones: se ven, pero no son parte del documento ni se guardan */
+const pagKey = new PluginKey('paginas');
+Ed.plugins.push(new Plugin({
+  key: pagKey,
+  state: { init: () => DecorationSet.empty, apply(tr, set){ const m = tr.getMeta(pagKey); return m !== undefined ? m : set.map(tr.mapping, tr.doc); } },
+  props: { decorations(s){ return pagKey.getState(s); } },
+}));
 
 const Pag = {
-  page: { size: 'A4', orient: 'v', m: [25, 25, 25, 25], nums: true },   // márgenes arriba, derecha, abajo, izquierda (mm)
+  page: { size: 'A4', orient: 'v', m: [25, 25, 25, 25], nums: true, head: '', foot: '' },   // márgenes arriba, derecha, abajo, izquierda (mm)
   pages: 1, z: 1,
   view: Pref.get('vista', innerWidth < 640 ? 'movil' : 'pagina'),
   zoomPref: Pref.get('zoom', 'fit'),
@@ -30,39 +37,52 @@ const Pag = {
   queued: false,
   schedule(){ if (!this.queued){ this.queued = true; requestAnimationFrame(() => { this.queued = false; this.run(); }); } },
   run(){
-    const kids = [...ed.children];
-    kids.forEach(k => { if (k.dataset.pb != null){ k.style.marginTop = ''; delete k.dataset.pb; if (!k.getAttribute('style')) k.removeAttribute('style'); } });
-    if (this.view === 'movil'){ ed.style.minHeight = ''; sheetsEl.innerHTML = ''; this.pages = 1; this.status(); return; }
-    const ph = mm2px(this.dims()[1]), mt = mm2px(this.page.m[0]), mb = mm2px(this.page.m[2]);
-    const S = ph + GAP, H = ph - mt - mb;
-    // Primero se mide todo de una vez; luego se calcula cuánto empujar cada bloque
-    const geo = kids.map(k => ({ k, y: k.offsetTop, h: k.offsetHeight, mb: parseFloat(getComputedStyle(k).marginBottom) || 0, mt: parseFloat(getComputedStyle(k).marginTop) || 0 }));
-    let shift = 0, force = -1, lastBottom = mt;
-    geo.forEach((g, i) => {
-      const y = g.y + shift;
-      if (g.k.matches('hr.salto')){ force = Math.floor(y / S); return; }
-      const pg = Math.floor(y / S), top = pg * S + mt, bot = pg * S + ph - mb;
-      let target = null;
-      if (force >= 0){ const t = (force + 1) * S + mt; if (y < t) target = t; force = -1; }
-      else if (y < top - 0.5) target = top;
-      else if (y >= bot - 0.5) target = (pg + 1) * S + mt;
-      else if (y + g.h > bot + 0.5 && g.h <= H && y > top + 0.5) target = (pg + 1) * S + mt;
-      if (target != null && target > y + 0.5){
-        const extra = target - y, prevMb = i ? geo[i - 1].mb : 0;
-        g.k.style.marginTop = (Math.max(prevMb, g.mt) + extra) + 'px';
-        g.k.dataset.pb = '';
-        shift += extra;
-      }
-      lastBottom = Math.max(lastBottom, g.y + shift + g.h);
-    });
-    let pages = Math.max(1, Math.floor((lastBottom - 1) / S) + 1);
-    if (force >= 0) pages = Math.max(pages, force + 2); // salto al final: hoja nueva vacía
-    ed.style.minHeight = (pages * S - GAP) + 'px';
-    if (pages !== this.pages || sheetsEl.children.length !== pages){
-      sheetsEl.innerHTML = Array.from({ length: pages }, (_, i) => `<div class="pg" style="top:${i * S}px" data-n="${i + 1}"></div>`).join('');
+    if (!view) return;
+    const doc = view.state.doc, items = [];
+    doc.forEach((node, off) => { const dom = view.nodeDOM(off); if (dom && dom.nodeType === 1) items.push({ node, off, dom }); });
+    let decos = [];
+    if (this.view === 'movil'){ zoomer.style.minHeight = ''; sheetsEl.innerHTML = ''; this._sk = ''; this.pages = 1; }
+    else {
+      const ph = mm2px(this.dims()[1]), mt = mm2px(this.page.m[0]), mb = mm2px(this.page.m[2]);
+      const S = ph + GAP, H = ph - mt - mb;
+      // Medir todo de una vez, quitando los empujones que ya hay, y luego calcular los nuevos
+      let cum = 0;
+      const geo = items.map(it => { const d = it.dom, cs = getComputedStyle(d), ex = +d.dataset.pb || 0; cum += ex;
+        return Object.assign(it, { y: d.offsetTop - cum, h: d.offsetHeight, mb: parseFloat(cs.marginBottom) || 0, mt: d.dataset.mt != null ? +d.dataset.mt : (parseFloat(cs.marginTop) || 0) }); });
+      let shift = 0, force = -1, lastBottom = mt;
+      geo.forEach((g, i) => {
+        const y = g.y + shift;
+        if (g.node.type === N.page_break){ force = Math.floor(y / S); return; }
+        const pg = Math.floor(y / S), top = pg * S + mt, bot = pg * S + ph - mb;
+        let target = null;
+        if (force >= 0){ const t = (force + 1) * S + mt; if (y < t) target = t; force = -1; }
+        else if (y < top - 0.5) target = top;
+        else if (y >= bot - 0.5) target = (pg + 1) * S + mt;
+        else if (y + g.h > bot + 0.5 && g.h <= H && y > top + 0.5) target = (pg + 1) * S + mt;
+        if (target != null && target > y + 0.5){
+          const extra = Math.round((target - y) * 100) / 100, prevMb = i ? geo[i - 1].mb : 0;
+          decos.push(Decoration.node(g.off, g.off + g.node.nodeSize, { style: `margin-top:${Math.max(prevMb, g.mt) + extra}px`, 'data-pb': String(extra), 'data-mt': String(g.mt) }));
+          shift += extra;
+        }
+        lastBottom = Math.max(lastBottom, g.y + shift + g.h);
+      });
+      let pages = Math.max(1, Math.floor((lastBottom - 1) / S) + 1);
+      if (force >= 0) pages = Math.max(pages, force + 2); // salto al final: hoja nueva vacía
+      zoomer.style.minHeight = (pages * S - GAP) + 'px';
+      this.sheets(pages, S);
+      this.pages = pages;
     }
-    this.pages = pages;
+    // Solo se cambian los empujones si son distintos (si no, se repetiría sin fin)
+    const key = decos.map(d => d.from + ':' + d.type.attrs['data-pb']).join(',');
+    if (key !== this._dk){ this._dk = key; view.dispatch(view.state.tr.setMeta(pagKey, DecorationSet.create(doc, decos)).setMeta('addToHistory', false)); }
     this.status();
+  },
+
+  /* Las hojas de fondo, con su encabezado, pie y número */
+  sheets(pages, S){
+    const p = this.page, key = [pages, S, p.head, p.foot, p.nums].join('|');
+    if (key === this._sk) return; this._sk = key;
+    sheetsEl.innerHTML = Array.from({ length: pages }, (_, i) => `<div class="pg" style="top:${i * S}px">${p.head ? `<span class="ph">${esc(p.head)}</span>` : ''}${p.foot ? `<span class="pf">${esc(p.foot)}</span>` : ''}${p.nums ? `<span class="pn">${i + 1}</span>` : ''}</div>`).join('');
   },
 
   /* ---------- Zoom ---------- */
@@ -102,6 +122,8 @@ const Pag = {
         <div class="row4">${['Arriba', 'Derecha', 'Abajo', 'Izquierda'].map((l, i) => `<div class="field"><input type="number" inputmode="decimal" min="0" max="80" step="1" value="${p.m[i]}" aria-label="${l}" data-m="${i}"><p class="help" style="text-align:center;margin:0">${l}</p></div>`).join('')}</div>
         <div class="pills" id="pmp" style="margin-top:4px"><button type="button" class="pill" data-p="25,25,25,25">Normales</button><button type="button" class="pill" data-p="25,30,25,30">Anchos</button><button type="button" class="pill" data-p="13,13,13,13">Estrechos</button></div>
       </div>
+      <div class="field"><label for="phead">Encabezado</label><input type="text" id="phead" value="${esc(p.head || '')}" placeholder="Arriba de cada hoja (opcional)" autocomplete="off"></div>
+      <div class="field"><label for="pfoot">Pie de página</label><input type="text" id="pfoot" value="${esc(p.foot || '')}" placeholder="Abajo de cada hoja (opcional)" autocomplete="off"></div>
       <label class="ck"><input type="checkbox" id="pnums"${p.nums ? ' checked' : ''}> Número de página abajo a la derecha</label>
       <div class="btns"><button class="btn sec" value="cancel">Cancelar</button><button class="btn" value="ok">Aplicar</button></div>` });
     const pick = (id) => b.querySelector(id).addEventListener('click', e => { const x = e.target.closest('[data-v]'); if (!x) return; b.querySelectorAll(id + ' [data-v]').forEach(y => y.setAttribute('aria-checked', String(y === x))); });
@@ -113,6 +135,7 @@ const Pag = {
         size: b.querySelector('#psz [aria-checked="true"]').dataset.v, orient: b.querySelector('#por [aria-checked="true"]').dataset.v,
         m: [0, 1, 2, 3].map(i => clamp(parseFloat(String(b.querySelector(`[data-m="${i}"]`).value).replace(',', '.')) || 0, 0, 80)),
         nums: b.querySelector('#pnums').checked,
+        head: b.querySelector('#phead').value.trim(), foot: b.querySelector('#pfoot').value.trim(),
       };
       if (this.view === 'movil') this.view = 'pagina', Pref.set('vista', 'pagina');
       this.apply(); Ed.onChange.forEach(f => f('page'));
@@ -120,7 +143,7 @@ const Pag = {
   },
 };
 
-Ed.onChange.push(k => { if (k !== 'page') Pag.schedule(); });
+Ed.onChange.push(k => { if (k === 'load') Pag._dk = null; if (k !== 'page') Pag.schedule(); });
 addEventListener('resize', () => { Pag.zoom(); Pag.schedule(); });
 addEventListener('scroll', () => Pag.status(), { passive: true });
 /* Si cambia la letra (se carga una fuente), se vuelve a cortar */

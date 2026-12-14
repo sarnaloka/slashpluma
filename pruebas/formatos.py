@@ -11,10 +11,11 @@ async def main():
         b = await p.chromium.launch(); pg = await (await b.new_context(viewport={'width': 1280, 'height': 900})).new_page()
         errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto(URL); await pg.wait_for_timeout(500)
+        await pg.evaluate("window.PAGINA = { size: 'A4', orient: 'v', m: [25, 25, 25, 25], nums: true, head: 'Escuela de baile', foot: 'Memoria 2026' }")
         # imagen de prueba hecha en un canvas
         html = await pg.evaluate("""(h) => { const c = document.createElement('canvas'); c.width = 400; c.height = 200; const g = c.getContext('2d'); g.fillStyle = '#ffcc33'; g.fillRect(0,0,400,200); g.fillStyle = '#1b2733'; g.font = 'bold 60px sans-serif'; g.fillText('/pluma', 110, 120);
             return h.replace('<p>IMG</p>', '<p style="text-align:center"><img src="' + c.toDataURL('image/png') + '" style="width:50%"></p>'); }""", muestra)
-        await pg.evaluate("h => { Doc.reset({ html: h, name: 'Muestra de formatos' }); }", html)
+        await pg.evaluate("h => { Doc.reset({ html: h, name: 'Muestra de formatos', page: PAGINA }); }", html)
         await pg.wait_for_timeout(400)
         before = await pg.evaluate("() => Ed.text()")
         stats0 = await pg.evaluate("() => ({ h1: $$('h1', ed).length, li: $$('li', ed).length, td: $$('td,th', ed).length, img: $$('img', ed).length, a: $$('a', ed).length, salto: $$('hr.salto', ed).length })")
@@ -25,7 +26,8 @@ async def main():
             # volver a abrirlo en /pluma
             r = await pg.evaluate("""async ([k, b64]) => { const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0)); const file = new File([bin], 'muestra.' + k); await Doc.load(file); await new Promise(r => setTimeout(r, 300));
                 return { text: Ed.text(), stats: { h1: $$('h1', ed).length, li: $$('li', ed).length, td: $$('td,th', ed).length, img: $$('img', ed).length, a: $$('a', ed).length, salto: $$('hr.salto', ed).length }, page: Pag.page, base: Doc.base, html: Ed.html().slice(0, 300) }; }""", [kind, b64])
-            same = r['stats'] == stats0
+            pagina = {'size': 'A4', 'orient': 'v', 'm': [25, 25, 25, 25], 'nums': True, 'head': 'Escuela de baile', 'foot': 'Memoria 2026'}
+            same = r['stats'] == stats0 and r['page'] == pagina
             norm = lambda t: ' '.join(t.split())
             tsame = norm(r['text']) == norm(before)
             print(f'{kind}: {f.stat().st_size} bytes · estructura {"✓" if same else "✗ " + json.dumps(r["stats"]) + " vs " + json.dumps(stats0)} · texto {"✓" if tsame else "✗"} · página {r["page"]} · letra {r["base"]}')
@@ -33,7 +35,7 @@ async def main():
                 import difflib
                 print('\n'.join(list(difflib.unified_diff(norm(before).split(' '), norm(r['text']).split(' '), lineterm='', n=2))[:30]))
             ok &= same and tsame
-            await pg.evaluate("h => Doc.reset({ html: h, name: 'Muestra de formatos' })", html)
+            await pg.evaluate("h => Doc.reset({ html: h, name: 'Muestra de formatos', page: PAGINA })", html)
         # LibreOffice: ¿abre los dos y cuántas páginas salen?
         for kind in ['docx', 'odt']:
             subprocess.run(['soffice', '--headless', '--convert-to', 'pdf', '--outdir', str(OUT / 'lo'), str(OUT / f'muestra.{kind}')], capture_output=True, timeout=120)

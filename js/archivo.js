@@ -17,7 +17,7 @@ const Doc = {
   base: { font: 'Arial', size: 11 },
 
   info(){ return { name: this.name, page: Pag.page, base: this.base, dims: Pag.dims(), html: Ed.html() }; },
-  applyBase(){ ed.style.fontFamily = fontStack(this.base.font); ed.style.fontSize = this.base.size + 'pt'; },
+  applyBase(){ zoomer.style.setProperty('--doc-font', fontStack(this.base.font)); zoomer.style.setProperty('--doc-size', this.base.size + 'pt'); },
   setName(n){ this.name = (n || '').trim() || 'Documento sin título'; $('#docName').value = this.name; document.title = this.name + ' · /pluma'; },
   fileName(kind){ return this.name.replace(/[\\/:*?"<>|#&'%]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120) + '.' + KINDS[kind].ext; },
 
@@ -41,7 +41,7 @@ const Doc = {
     this.handle = info.handle || null; this.kind = info.kind || null;
     this.base = Object.assign({ font: 'Arial', size: 11 }, info.base || {});
     this.applyBase();
-    Pag.page = Object.assign({ size: 'A4', orient: 'v', m: [25, 25, 25, 25], nums: true }, info.page || {});
+    Pag.page = Object.assign({ size: 'A4', orient: 'v', m: [25, 25, 25, 25], nums: true, head: '', foot: '' }, info.page || {});
     this.setName(info.name || 'Documento sin título');
     Ed.setHTML(info.html || '<p><br></p>', !!info.trusted);
     Pag.apply();
@@ -146,11 +146,7 @@ const Doc = {
   },
 
   /* ---------- PDF: la impresión del sistema, con las páginas de verdad ---------- */
-  pdf(){
-    const t = document.title; document.title = this.name;
-    Insertar.selectImg(null);
-    setTimeout(() => { print(); document.title = t; }, 30);
-  },
+  pdf(){ return Imprimir.run(); },
 };
 
 /* JSZip va aparte (pesa 100 KB) y se carga al principio sin esperar */

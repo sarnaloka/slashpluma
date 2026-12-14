@@ -11,7 +11,7 @@ const kbd = e => e.detail === 0; // abierto con teclado (Intro o espacio)
 /* ---------- Menús de la barra ---------- */
 $('#styleBtn').addEventListener('click', e => openMenu(e.currentTarget, STYLES.map(([k, l, css]) => ({ label: l, style: css, checked: curStyle() === k, fn: () => Ed.setBlock(k) })), { label: 'Estilo', keyboard: kbd(e) }));
 $('#fontBtn').addEventListener('click', e => { const cur = curFont(); openMenu(e.currentTarget, [...FONTS.map(([l, css]) => ({ label: l, style: `font-family:${css}`, checked: cur === l, fn: () => Ed.setFont(css.split(',')[0].replace(/"/g, '')) })), 'sep', { label: `Letra del documento: ${Doc.base.font} ${String(Doc.base.size).replace('.', ',')}`, fn: () => baseFont() }], { label: 'Letra', keyboard: kbd(e) }); });
-$('#sizeBtn').addEventListener('click', e => { const cur = Ed.pending?.size ? parseFloat(Ed.pending.size) : curSize(); openMenu(e.currentTarget, SIZES.map(s => ({ label: String(s).replace('.', ','), checked: Math.abs(s - cur) < 0.01, fn: () => Ed.setSize(s) })), { label: 'Tamaño', keyboard: kbd(e) }); });
+$('#sizeBtn').addEventListener('click', e => { const cur = curSize(); openMenu(e.currentTarget, SIZES.map(s => ({ label: String(s).replace('.', ','), checked: Math.abs(s - cur) < 0.01, fn: () => Ed.setSize(s) })), { label: 'Tamaño', keyboard: kbd(e) }); });
 
 const PALETTE = ['#000000', '#434343', '#666666', '#999999', '#b7b7b7', '#ffffff', '#c0392b', '#e67e22', '#d4a017', '#27ae60', '#16a085', '#2980b9', '#1f3a93', '#8e44ad', '#c2185b', '#795548', '#0b5394', '#38761d'];
 const MARKS = [null, '#fff176', '#ffd54f', '#c5e1a5', '#b2ebf2', '#bbdefb', '#e1bee7', '#f8bbd0', '#ffccbc', '#d7ccc8', '#eeeeee', '#ffe082'];
@@ -25,11 +25,10 @@ function swatchMenu(btn, colors, onPick, title, kb){
   openMenu(btn, [{ h: title }, { el: box }, { el: custom }], { label: title, keyboard: kb });
 }
 $('#colorBtn').addEventListener('click', e => swatchMenu(e.currentTarget, PALETTE, c => { Ed.exec('foreColor', c || '#000000'); $('#colorBar').style.setProperty('--c', c || '#000'); }, 'Color de letra', kbd(e)));
-$('#markBtn').addEventListener('click', e => swatchMenu(e.currentTarget, MARKS, c => { Ed.focus(); document.execCommand('styleWithCSS', false, true); if (!document.execCommand('hiliteColor', false, c || 'transparent')) document.execCommand('backColor', false, c || 'transparent'); if (c) $('#markBar').style.setProperty('--c', c); }, 'Resaltar', kbd(e)));
-$('#alignBtn').addEventListener('click', e => { const a = curAlign(); openMenu(e.currentTarget, [['left', 'Izquierda', 'justifyLeft', 'L'], ['center', 'Centro', 'justifyCenter', 'E'], ['right', 'Derecha', 'justifyRight', 'R'], ['justify', 'Justificado', 'justifyFull', 'J']].map(([k, l, c, key]) => ({ label: l, key: '⇧' + MOD + key, icon: `<svg viewBox="0 0 24 24"><path d="${ALIGN_IC[k]}"/></svg>`, checked: a === k, fn: () => { Ed.exec(c); Ed.changed(); } })), { label: 'Alinear', keyboard: kbd(e) }); });
+$('#markBtn').addEventListener('click', e => swatchMenu(e.currentTarget, MARKS, c => { Ed.exec('hiliteColor', c); if (c) $('#markBar').style.setProperty('--c', c); }, 'Resaltar', kbd(e)));
+$('#alignBtn').addEventListener('click', e => { const a = curAlign(); openMenu(e.currentTarget, [['left', 'Izquierda', 'justifyLeft', 'L'], ['center', 'Centro', 'justifyCenter', 'E'], ['right', 'Derecha', 'justifyRight', 'R'], ['justify', 'Justificado', 'justifyFull', 'J']].map(([k, l, c, key]) => ({ label: l, key: '⇧' + MOD + key, icon: `<svg viewBox="0 0 24 24"><path d="${ALIGN_IC[k]}"/></svg>`, checked: a === k, fn: () => Ed.exec(c) })), { label: 'Alinear', keyboard: kbd(e) }); });
 $('#spacingBtn').addEventListener('click', e => {
-  const b = Ed.blocks()[0], lh = b && b.style.lineHeight ? b.style.lineHeight : '1.15';
-  const after = b ? parseFloat(getComputedStyle(b).marginBottom) > 1 : true;
+  const lh = Ed.lineHeight(), after = Ed.spaceAfter();
   openMenu(e.currentTarget, [{ h: 'Interlineado' }, ...['1', '1.15', '1.5', '2'].map(v => ({ label: v === '1' ? 'Sencillo' : v === '2' ? 'Doble' : v.replace('.', ','), checked: lh === v, fn: () => Ed.setLineHeight(v) })), 'sep', { label: after ? 'Quitar espacio después del párrafo' : 'Añadir espacio después del párrafo', fn: () => Ed.toggleSpaceAfter() }], { label: 'Interlineado', keyboard: kbd(e) });
 });
 $('#insertBtn').addEventListener('click', e => Insertar.menu(e.currentTarget, kbd(e)));
@@ -107,9 +106,8 @@ document.addEventListener('keydown', e => {
   if ((k === 'h' && !IS_MAC) || (k === 'f' && e.altKey) || e.code === 'KeyF' && e.altKey) return run(() => Buscar.show(true));
   if ((k === '=' || k === '+') && !inDoc) return run(() => Pag.step(1));
   if (k === '-' && !inDoc) return run(() => Pag.step(-1));
-  if (!inDoc || dlg.open) return;
-  if (k === 'z') return run(() => e.shiftKey ? Hist.redo() : Hist.undo());
-  if (k === 'y' && !IS_MAC) return run(() => Hist.redo());
+  // lo demás lo hace el editor (ProseMirror); aquí solo lo que no haya cogido, según la distribución del teclado
+  if (e.defaultPrevented || !inDoc || dlg.open) return;
   if (k === 'b' && !e.shiftKey) return run(() => Ed.exec('bold'));
   if (k === 'i' && !e.shiftKey) return run(() => Ed.exec('italic'));
   if (k === 'u' && !e.shiftKey) return run(() => Ed.exec('underline'));
@@ -121,7 +119,7 @@ document.addEventListener('keydown', e => {
   if (e.key === '[' || e.code === 'BracketLeft') return run(() => Ed.stepSize(-1));
   if (e.shiftKey && (e.code === 'Digit8' || k === '*')) return run(() => Ed.exec('insertUnorderedList'));
   if (e.shiftKey && (e.code === 'Digit7' || k === '/' || k === '&')) return run(() => Ed.exec('insertOrderedList'));
-  if (e.shiftKey && /^Key[LERJ]$/.test(e.code)) return run(() => { Ed.exec({ KeyL: 'justifyLeft', KeyE: 'justifyCenter', KeyR: 'justifyRight', KeyJ: 'justifyFull' }[e.code]); Ed.changed(); });
+  if (e.shiftKey && /^Key[LERJ]$/.test(e.code)) return run(() => Ed.exec({ KeyL: 'justifyLeft', KeyE: 'justifyCenter', KeyR: 'justifyRight', KeyJ: 'justifyFull' }[e.code]));
   if (e.altKey && /^Digit[0-4]$/.test(e.code)) return run(() => Ed.setBlock(['p', 'h1', 'h2', 'h3', 'h4'][+e.code.slice(5)]));
 });
 

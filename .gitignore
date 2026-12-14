@@ -1,3 +1,4 @@
 pruebas/salida/
 __pycache__/
 .DS_Store
+construir/motor/node_modules/

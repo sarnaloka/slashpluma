@@ -1,7 +1,16 @@
 /* /pluma · Sobre /pluma, novedades, apariencia y atajos */
-const APP_VERSION = '1.0.1', APP_DATE = '2026-12-14';
+const APP_VERSION = '1.1.0', APP_DATE = '2026-12-14';
 /* Cada versión: nuevo (lo que no había), mejor (lo que ya había y ahora va mejor), arreglado (fallos corregidos) */
 const CHANGELOG = [
+  { v: '1.1.0', d: 'diciembre de 2026',
+    nuevo: ['Motor nuevo por dentro: /pluma escribe ahora con ProseMirror, el mismo motor libre que usan muchos editores profesionales. Va igual en el iPhone que en el Mac.',
+      'Tablas: combinar y separar celdas, elegir varias celdas arrastrando, y cambiar el ancho de las columnas arrastrando su borde.',
+      'Atajos al escribir: «- » o «* » empieza una lista de viñetas, «1. » una numerada y «> » una cita.',
+      'Encabezado y pie de página con tu propio texto, en Configurar página. Salen en las hojas, al imprimir y en los .docx y .odt.',
+      'Imprimir y PDF con Paged.js: las hojas salen con su número de página también en el iPhone, y un párrafo largo se corta línea a línea entre una hoja y la siguiente.'],
+    mejor: ['Deshacer y rehacer van mejor: deshacen exactamente lo último que hiciste, también en tablas e imágenes.',
+      'Pegar desde otras apps es más limpio, y al buscar, lo encontrado se resalta sin mover el cursor.',
+      'Retroceso al principio de un elemento de lista le quita la viñeta, como en Word.'] },
   { v: '1.0.1', d: 'diciembre de 2026',
     nuevo: ['«Sobre /pluma», como en /23: la versión, quién la ha hecho, las novedades y lo que se ha usado para hacerla.',
       '«Buscar actualización»: si hay una versión nueva, se abre al momento. Lo que estés escribiendo no se pierde.',
@@ -51,6 +60,8 @@ const Sobre = {
       </div>
       <div data-ab="nov">${chgHTML(CHANGELOG)}<div class="btns"><button class="btn sec" type="button" id="newsAgain">Ver la pantalla de novedades</button></div></div>
       <div data-ab="hecho"><ul class="lic">
+        <li><b>ProseMirror</b>, el motor de edición · licencia MIT</li>
+        <li><b>Paged.js</b>, para montar las hojas al imprimir · licencia MIT</li>
         <li><b>JSZip</b>, para leer y escribir .docx y .odt · licencia MIT</li>
         <li><b>Figtree</b>, la letra de la app · licencia SIL Open Font</li>
         <li><b>Geist Mono</b>, las cifras · licencia SIL Open Font</li>
@@ -122,7 +133,7 @@ const Sobre = {
   },
   recuento(){
     const t = Ed.text(), words = (t.match(/[\p{L}\p{N}]+(?:['’\-·][\p{L}\p{N}]+)*/gu) || []).length;
-    const r = Ed.sel(); const selT = r && !r.collapsed ? r.toString() : '';
+    const selT = Ed.selectedText();
     const sw = selT ? (selT.match(/[\p{L}\p{N}]+(?:['’\-·][\p{L}\p{N}]+)*/gu) || []).length : 0;
     const chars = t.replace(/\n/g, '').length, nospace = t.replace(/\s/g, '').length;
     const paras = $$('p, h1, h2, h3, h4, li, pre', ed).filter(p => p.textContent.trim()).length;
