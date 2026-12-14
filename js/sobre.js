@@ -10,7 +10,7 @@ const CHANGELOG = [
       'Imágenes: desde el carrete o arrastrándolas; se reducen solas para que el documento no pese, y eliges su tamaño y su lado.',
       'Enlaces, símbolos, fecha de hoy y línea horizontal.',
       'Buscar y reemplazar, sin distinguir acentos si no quieres, y recuento de palabras y caracteres.',
-      'Abre y guarda documentos de Word (.docx) y de LibreOffice (.odt), además del formato propio de /pluma. También abre .txt, .md y .html.',
+      'Abre y guarda documentos de Word (.docx) y de LibreOffice (.odt), además del formato propio de /pluma, .prtf (Pluma Rich Text File). También abre .txt, .md y .html.',
       'PDF: con «Imprimir o PDF», tal cual se ve en las hojas.',
       'Si cierras la app sin guardar, al volver está todo donde lo dejaste. Y si tienes cambios sin guardar, /pluma te lo pregunta antes de perderlos.',
       'Modo oscuro y colores de acento, como en /23. Hay un tema escondido.'] },

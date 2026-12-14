@@ -1,5 +1,5 @@
 /* /pluma · Núcleo: atajos, preferencias guardadas, tema y avisos. Lo usan todos los demás archivos. */
-const APP = { nombre: '/pluma', ext: 'pluma', mime: 'application/x-pluma+json' };
+const APP = { nombre: '/pluma', ext: 'prtf', mime: 'application/vnd.pluma.prtf+json' };
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

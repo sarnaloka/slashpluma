@@ -1,5 +1,5 @@
 /* /pluma · Formatos. Todo pasa por HTML limpio (el mismo que hay en el editor):
-   .pluma (el propio, sin pérdidas) · .docx (Word) · .odt (LibreOffice) · .txt / .md / .html (solo abrir).
+   .prtf (Pluma Rich Text File, el propio, sin pérdidas) · .docx (Word) · .odt (LibreOffice) · .txt / .md / .html (solo abrir).
    Word y LibreOffice se leen y escriben aquí mismo, sin servidores: el documento no sale del dispositivo. */
 
 const Fmt = {};

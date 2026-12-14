@@ -1,4 +1,4 @@
-"""Prueba de formatos: monta un documento con todo, lo guarda como .pluma/.docx/.odt, lo vuelve a abrir,
+"""Prueba de formatos: monta un documento con todo, lo guarda como .prtf/.docx/.odt, lo vuelve a abrir,
 y lo pasa por LibreOffice para ver que se abre bien. Uso: python3 pruebas/formatos.py [url]"""
 import asyncio, base64, sys, subprocess, pathlib, json
 from playwright.async_api import async_playwright
@@ -19,7 +19,7 @@ async def main():
         before = await pg.evaluate("() => Ed.text()")
         stats0 = await pg.evaluate("() => ({ h1: $$('h1', ed).length, li: $$('li', ed).length, td: $$('td,th', ed).length, img: $$('img', ed).length, a: $$('a', ed).length, salto: $$('hr.salto', ed).length })")
         await pg.screenshot(path=str(OUT / 'muestra-editor.png'))
-        for kind in ['pluma', 'docx', 'odt']:
+        for kind in ['prtf', 'docx', 'odt']:
             b64 = await pg.evaluate("""async k => { const bl = await Doc.build(k); const buf = new Uint8Array(await bl.arrayBuffer()); let s = ''; for (let i = 0; i < buf.length; i += 32768) s += String.fromCharCode(...buf.subarray(i, i + 32768)); return btoa(s); }""", kind)
             f = OUT / f'muestra.{kind}'; f.write_bytes(base64.b64decode(b64))
             # volver a abrirlo en /pluma

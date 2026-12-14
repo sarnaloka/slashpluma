@@ -4,7 +4,7 @@
    eso no es «guardar», es para no perder nada. El documento solo está guardado cuando tienes el archivo. */
 
 const KINDS = {
-  pluma: { ext: 'pluma', label: '/pluma', desc: 'El formato de /pluma: se guarda todo tal cual.', mime: APP.mime },
+  prtf: { ext: 'prtf', label: '/pluma', desc: 'Pluma Rich Text File, el formato de /pluma: se guarda todo tal cual.', mime: APP.mime },
   docx: { ext: 'docx', label: 'Word', desc: 'Para abrirlo en Word, Pages o Google Docs.', mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' },
   odt: { ext: 'odt', label: 'LibreOffice', desc: 'El formato abierto de LibreOffice y OpenOffice.', mime: 'application/vnd.oasis.opendocument.text' },
 };
@@ -65,7 +65,7 @@ const Doc = {
     if (!(await this.guard())) return;
     if (window.showOpenFilePicker && matchMedia('(pointer:fine)').matches){
       try {
-        const [h] = await showOpenFilePicker({ types: [{ description: 'Documentos', accept: { 'application/octet-stream': ['.pluma', '.docx', '.odt', '.txt', '.md', '.html', '.htm'] } }], excludeAcceptAllOption: false });
+        const [h] = await showOpenFilePicker({ types: [{ description: 'Documentos', accept: { 'application/octet-stream': ['.prtf', '.docx', '.odt', '.txt', '.md', '.html', '.htm'] } }], excludeAcceptAllOption: false });
         const f = await h.getFile(); return this.load(f, h);
       } catch(e){ if (e.name === 'AbortError') return; }
     }
@@ -75,7 +75,7 @@ const Doc = {
     const ext = (file.name.split('.').pop() || '').toLowerCase(), base = file.name.replace(/\.[^.]+$/, '');
     try {
       let r, kind = null;
-      if (ext === 'pluma' || file.type === APP.mime){ const j = JSON.parse(await file.text()); if (!j || typeof j.html !== 'string') throw new Error('x'); r = { html: j.html, page: j.pagina, base: j.letra, name: j.titulo || base }; kind = 'pluma'; }
+      if (ext === 'prtf' || file.type === APP.mime){ const j = JSON.parse(await file.text()); if (!j || typeof j.html !== 'string') throw new Error('x'); r = { html: j.html, page: j.pagina, base: j.letra, name: j.titulo || base }; kind = 'prtf'; }
       else if (ext === 'docx'){ await libs(); r = await Fmt.fromDocx(await file.arrayBuffer()); kind = 'docx'; }
       else if (ext === 'odt'){ await libs(); r = await Fmt.fromOdt(await file.arrayBuffer()); kind = 'odt'; }
       else if (ext === 'doc') throw new Error('Los .doc antiguos de Word no se pueden abrir. Guárdalo antes como .docx.');
@@ -99,7 +99,7 @@ const Doc = {
   },
   saveAs(){
     return new Promise(res => {
-      const b = openSheet({ title: 'Guardar como', lead: `Elige el formato. Se guarda con el nombre «${esc(this.name)}».`, html: `<div class="fmts">${Object.entries(KINDS).map(([k, v]) => `<button type="button" class="fmt${k === 'pluma' ? '' : ' alt'}" data-k="${k}"><span class="ext">.${v.ext}</span><span><b>${v.label}</b><span class="d">${v.desc}</span></span></button>`).join('')}</div>
+      const b = openSheet({ title: 'Guardar como', lead: `Elige el formato. Se guarda con el nombre «${esc(this.name)}».`, html: `<div class="fmts">${Object.entries(KINDS).map(([k, v]) => `<button type="button" class="fmt${k === 'prtf' ? '' : ' alt'}" data-k="${k}"><span class="ext">.${v.ext}</span><span><b>${v.label}</b><span class="d">${v.desc}</span></span></button>`).join('')}</div>
         <p class="help">${window.showSaveFilePicker && matchMedia('(pointer:fine)').matches ? 'Luego eliges la carpeta.' : 'Se descarga el archivo; en el iPhone eliges dónde dejarlo (por ejemplo, «Guardar en Archivos»).'}</p>
         <div class="btns"><button class="btn sec" value="cancel">Cancelar</button></div>` });
       let chosen = null;
@@ -140,7 +140,7 @@ const Doc = {
   },
   async build(kind){
     const info = this.info();
-    if (kind === 'pluma') return new Blob([JSON.stringify({ app: '/pluma', formato: 1, titulo: info.name, pagina: info.page, letra: info.base, html: info.html, guardado: new Date().toISOString() })], { type: APP.mime });
+    if (kind === 'prtf') return new Blob([JSON.stringify({ app: '/pluma', tipo: 'Pluma Rich Text File', formato: 1, titulo: info.name, pagina: info.page, letra: info.base, html: info.html, guardado: new Date().toISOString() })], { type: APP.mime });
     await libs();
     return kind === 'docx' ? Fmt.toDocx(info) : Fmt.toOdt(info);
   },

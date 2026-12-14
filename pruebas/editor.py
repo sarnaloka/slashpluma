@@ -60,7 +60,7 @@ async def run(pg, mod):
     ok(not await pg.evaluate("Doc.dirty"), 'recién abierto: sin cambios')
     await pg.click('#doc'); await pg.keyboard.type('x'); await pg.wait_for_timeout(400)
     ok(await pg.evaluate("Doc.dirty"), 'al escribir: sin guardar')
-    await pg.evaluate("Doc.write('pluma')"); await pg.wait_for_timeout(300)
+    await pg.evaluate("Doc.write('prtf')"); await pg.wait_for_timeout(300)
     ok(not await pg.evaluate("Doc.dirty") and 'Guardado' in await pg.inner_text('#docState'), 'al guardar: guardado')
 async def main():
     async with async_playwright() as p:

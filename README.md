@@ -4,14 +4,14 @@ Procesador de textos de la familia **/23**: una PWA que funciona sin conexión, 
 
 - Hojas de verdad (A4, Carta, Oficio, A5; márgenes, saltos de página, número de página) y una vista móvil que ajusta el texto a la pantalla.
 - Formato, listas, tablas, imágenes, enlaces, buscar y reemplazar, recuento.
-- Abre y guarda **.docx** (Word) y **.odt** (LibreOffice), y su propio formato **.pluma** (sin pérdidas). Abre también .txt, .md y .html. PDF con «Imprimir o PDF».
+- Abre y guarda **.docx** (Word) y **.odt** (LibreOffice), y su propio formato **.prtf** (Pluma Rich Text File, sin pérdidas). Abre también .txt, .md y .html. PDF con «Imprimir o PDF».
 - Guardar es como en un programa de siempre: se baja el archivo (o se escribe en su sitio en Chrome de ordenador). Mientras tanto hay una copia de seguridad en el dispositivo para no perder nada si se cierra la app.
 - Todo se queda en el dispositivo: no hay servidor.
 
 ## Cómo está hecha
 
 - `index.html`: la estructura. `css/app.css` (todo el estilo) y `css/temas.css` (oscuro y clásico).
-- `js/`, cargados en este orden: `nucleo` (atajos, preferencias, tema, avisos) → `interfaz` (menús y fichas) → `editor` (el documento, formato, listas, deshacer propio, pegar limpio) → `paginas` (hojas, cortes, zoom, vista móvil) → `insertar` (tablas, imágenes, enlaces) → `buscar` → `formatos` (.pluma, .docx, .odt, .txt, .md, .html) → `archivo` (nuevo, abrir, guardar, copia de seguridad) → `sobre` (versión, novedades, apariencia) → `arranque` (lo último).
+- `js/`, cargados en este orden: `nucleo` (atajos, preferencias, tema, avisos) → `interfaz` (menús y fichas) → `editor` (el documento, formato, listas, deshacer propio, pegar limpio) → `paginas` (hojas, cortes, zoom, vista móvil) → `insertar` (tablas, imágenes, enlaces) → `buscar` → `formatos` (.prtf, .docx, .odt, .txt, .md, .html) → `archivo` (nuevo, abrir, guardar, copia de seguridad) → `sobre` (versión, novedades, apariencia) → `arranque` (lo último).
 - `vendor/`: JSZip y las letras Figtree y Geist Mono.
 - `sw.js`: modo sin conexión. **Si añades un archivo, ponlo también en su lista.**
 
