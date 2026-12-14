@@ -1,0 +1,85 @@
+/* Folio · Temas. Coral claro es el de siempre (css/app.css); aquí solo se cambian variables y lo poco que no va con ellas.
+   La hoja sigue siendo papel blanco en todos: lo que escribes se ve como saldrá impreso. */
+
+/* ===================== OSCURO: la pizarra de Coral ===================== */
+:root[data-theme="dark"]{
+  --color-paper:oklch(20% 0.011 40); --color-paper-2:oklch(24% 0.012 40); --color-paper-3:oklch(27% 0.012 40);
+  --color-cotton:oklch(26% 0.012 42);
+  --color-ink:oklch(95% 0.006 70); --color-ink-2:oklch(86% 0.008 60); --color-muted:oklch(74% 0.012 55);
+  --color-rule:oklch(32% 0.012 42); --color-rule-2:oklch(40% 0.013 45);
+  --color-accent:oklch(74% 0.125 30); --color-accent-2:oklch(70% 0.14 30); --color-focus:oklch(74% 0.13 30);
+  --color-board:oklch(92% 0.008 70); --color-board-type:oklch(21% 0.012 38);
+  --err-ink:oklch(72% 0.14 29); --ok-ink:oklch(78% 0.1 155);
+  --shade:0% 0 0; --lit:100% 0 0;
+  --edge-stock:inset 0 1px 0 oklch(100% 0 0 / 0.06), 0 0 0 0.5px oklch(0% 0 0 / 0.5), 0 1px 0 oklch(0% 0 0 / 0.4);
+  --cast-stock:6px 5px 12px -6px oklch(0% 0 0 / 0.6);
+  --cast-stock-lift:12px 10px 20px -8px oklch(0% 0 0 / 0.6);
+  --press-groove:inset 1px 1.5px 3px oklch(0% 0 0 / 0.45), 0 0 0 0.5px oklch(0% 0 0 / 0.4);
+  --sheet:oklch(97% 0.004 80); --sheet-cast:0 0 0 0.5px oklch(0% 0 0 / 0.6), 10px 12px 26px -10px oklch(0% 0 0 / 0.7);
+  --veil:oklch(0% 0 0 / .5);
+  color-scheme:dark;
+}
+html[data-theme="dark"] .btn{text-shadow:none}
+html[data-theme="dark"] .btn.danger{color:oklch(20% 0.02 30)}
+html[data-theme="dark"] .toasts .msg.err{color:oklch(20% 0.02 30)}
+html[data-theme="dark"] .toasts .msg button{color:oklch(48% 0.12 70)}
+html[data-theme="dark"] .k-nuevo{--kb:oklch(32% 0.05 30)}
+html[data-theme="dark"] .k-mejor{--kb:oklch(32% 0.04 85);--ki:oklch(85% 0.1 90)}
+html[data-theme="dark"] .k-arreglado{--kb:oklch(30% 0.04 155)}
+html[data-theme="dark"] .mark{background:oklch(30% 0.012 42)}
+
+/* ===================== CLÁSICO =====================
+   El escondido. Como los procesadores de textos de principios de los 2000: barras azules con brillo,
+   botones planos que se enmarcan al pasar, fondo de mesa azul grisáceo y letra Tahoma. Sin animaciones. */
+:root[data-theme="classic"]{
+  --color-paper:#ece9d8; --color-paper-2:#e3dfcb; --color-paper-3:#d4d0c8; --color-cotton:#fff;
+  --color-ink:#000; --color-ink-2:#000; --color-muted:#444;
+  --color-rule:#aca899; --color-rule-2:#7f9db9;
+  --color-accent:#316ac5; --color-accent-2:#0a3ea8; --color-focus:#0a3ea8;
+  --color-board:#0a3ea8; --color-board-type:#fff;
+  --radius-card:4px; --radius-ctl:3px; --radius-groove:3px;
+  --edge-stock:none; --cast-stock:1px 1px 2px rgba(0,0,0,.25); --cast-stock-lift:2px 2px 6px rgba(0,0,0,.35); --press-groove:none;
+  --sheet-cast:1px 1px 0 #808080, 3px 3px 0 rgba(0,0,0,.18);
+  --font-sans:Tahoma, Verdana, "Segoe UI", Geneva, sans-serif;
+  --xp-title:linear-gradient(180deg,#3d95ff 0%,#0a64e8 8%,#0058e6 40%,#0150d8 88%,#003dc0 100%);
+  --xp-bar:linear-gradient(180deg,#f9fcfd 0%,#d3dbe9 55%,#c4cfe3 100%);
+}
+html[data-theme="classic"] *{transition-duration:0s!important;animation-duration:0s!important}
+html[data-theme="classic"] body{font-size:14px}
+html[data-theme="classic"] .desk{background:#8b9bb4}
+html[data-theme="classic"] .topbar{background:var(--xp-title);color:#fff;min-height:48px;padding-top:calc(4px + env(safe-area-inset-top));padding-bottom:4px}
+html[data-theme="classic"] .docname input{color:#fff;font-size:16px;font-weight:700;text-shadow:1px 1px 0 #0a246a;letter-spacing:0}
+html[data-theme="classic"] .docname input:focus{color:#000;text-shadow:none;background:#fff}
+html[data-theme="classic"] .sub{color:#dbe7ff}
+html[data-theme="classic"] .mark{width:36px;height:36px;background:transparent;box-shadow:none}
+html[data-theme="classic"] .mark img{filter:drop-shadow(1px 1px 0 #0a246a)}
+html[data-theme="classic"] .tb-ic{color:#fff;width:38px;height:38px}
+html[data-theme="classic"] .tb-ic:hover,html[data-theme="classic"] .tb-ic[aria-expanded="true"]{background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.6)}
+html[data-theme="classic"] .btn{border:1px solid #003c74;background:linear-gradient(180deg,#fff 0%,#ecebe6 86%,#d6d0c5 100%);color:#000;text-shadow:none;font-weight:400;min-height:32px;box-shadow:none;padding:4px 14px}
+html[data-theme="classic"] .btn:hover{transform:none;box-shadow:inset 0 0 0 2px #f8b636}
+html[data-theme="classic"] .btn:active{background:linear-gradient(180deg,#d6d0c5,#ecebe6);transform:none}
+html[data-theme="classic"] .btn.save{border-color:#fff}
+html[data-theme="classic"] .toolbar{background:var(--xp-bar);border-bottom:1px solid #6f7fa0;padding-top:4px;padding-bottom:4px;gap:4px}
+html[data-theme="classic"] .grp{background:transparent;box-shadow:none;padding:0 6px 0 4px;border-left:3px dotted #8d9fbe}
+html[data-theme="classic"] .tb{height:30px;min-width:28px;padding:0 5px;color:#000;border:1px solid transparent;font-size:13px}
+html[data-theme="classic"] .tb:hover{background:#ffeec2;border-color:#000080}
+html[data-theme="classic"] .tb[aria-pressed="true"],html[data-theme="classic"] .tb[aria-expanded="true"]{background:#fec26b;border-color:#000080;box-shadow:none;font-weight:400}
+html[data-theme="classic"] .tb.wide{background:#fff;border:1px solid #7f9db9;min-width:110px}
+html[data-theme="classic"] .tb svg{width:16px;height:16px}
+html[data-theme="classic"] .tb .gl{font-size:14px}
+html[data-theme="classic"] .findbar{background:var(--xp-bar)}
+html[data-theme="classic"] .status{background:#ece9d8;border-top:1px solid #aca899;color:#000}
+html[data-theme="classic"] .st{color:#000;border-radius:0;border-right:1px solid #aca899;min-height:26px}
+html[data-theme="classic"] .menu{border:1px solid #808080;padding:2px;border-radius:0;box-shadow:2px 2px 4px rgba(0,0,0,.4)}
+html[data-theme="classic"] .menu .mi{border-radius:0;min-height:28px;font-size:13px}
+html[data-theme="classic"] .menu .mi:hover,html[data-theme="classic"] .menu .mi:focus-visible{background:#316ac5;color:#fff}
+html[data-theme="classic"] .menu .mi:hover svg{color:#fff}
+html[data-theme="classic"] dialog{border:1px solid #0831d9;border-radius:6px 6px 0 0;box-shadow:3px 3px 10px rgba(0,0,0,.45)}
+html[data-theme="classic"] .sheet h2{margin:-10px -20px 14px;padding:6px 12px;background:var(--xp-title);color:#fff;font-size:15px;text-shadow:1px 1px 0 #0a246a;letter-spacing:0}
+@media (min-width:700px){html[data-theme="classic"] .sheet h2{margin:-24px -24px 16px}html[data-theme="classic"] dialog{border-radius:6px}}
+html[data-theme="classic"] .grab{display:none}
+html[data-theme="classic"] .pill[aria-checked="true"]{background:#fec26b;box-shadow:inset 0 0 0 1px #000080}
+html[data-theme="classic"] .toasts .msg{background:#ffffe1;color:#000;border:1px solid #000}
+html[data-theme="classic"] .toasts .msg button{color:#0a3ea8}
+html[data-theme="classic"] .fmt .ext{background:#0a3ea8}
+html[data-theme="classic"] .imgbar{border:1px solid #808080}

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Folio</title>
+<meta name="theme-color" content="#f4f1ee">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Folio">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="vendor/fuentes/figtree-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="vendor/fuentes/fuentes.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/temas.css">
+</head>
+<body>
+
+<div class="chrome" id="chrome">
+<header class="topbar">
+  <button class="mark" type="button" id="fileBtn" aria-label="Archivo" title="Archivo">
+    <img src="logo.svg" alt="" width="34" height="34">
+  </button>
+  <div class="docname">
+    <input id="docName" type="text" value="Documento sin título" aria-label="Nombre del documento" spellcheck="false" autocomplete="off">
+    <div class="sub" id="docState" role="status">Sin guardar</div>
+  </div>
+  <div class="top-actions">
+    <button class="tb-ic" type="button" id="findBtn" aria-label="Buscar" title="Buscar (⌘F)"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg></button>
+    <button class="btn save" type="button" id="saveBtn" title="Guardar (⌘S)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Guardar</span></button>
+    <button class="tb-ic" type="button" id="moreBtn" aria-label="Más" title="Más"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
+  </div>
+</header>
+
+<div class="toolbar" id="toolbar" role="toolbar" aria-label="Formato">
+  <div class="grp">
+    <button class="tb" type="button" data-cmd="undo" aria-label="Deshacer" title="Deshacer (⌘Z)"><svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5"/><path d="M4 12h10a6 6 0 0 1 0 12h-2" transform="translate(0 -5)"/></svg></button>
+    <button class="tb" type="button" data-cmd="redo" aria-label="Rehacer" title="Rehacer (⇧⌘Z)"><svg viewBox="0 0 24 24"><path d="M15 7l5 5-5 5"/><path d="M20 12H10a6 6 0 0 0 0 12h2" transform="translate(0 -5)"/></svg></button>
+  </div>
+  <div class="grp">
+    <button class="tb drop wide" type="button" id="styleBtn" aria-haspopup="menu" title="Estilo de párrafo"><span id="styleLbl">Normal</span><svg class="car" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></button>
+    <button class="tb drop wide" type="button" id="fontBtn" aria-haspopup="menu" title="Letra"><span id="fontLbl">Arial</span><svg class="car" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></button>
+    <div class="size" role="group" aria-label="Tamaño de letra">
+      <button class="tb sm" type="button" data-cmd="smaller" aria-label="Más pequeña" title="Más pequeña (⌘[)"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
+      <button class="tb drop num" type="button" id="sizeBtn" aria-haspopup="menu" title="Tamaño"><span id="sizeLbl">11</span></button>
+      <button class="tb sm" type="button" data-cmd="bigger" aria-label="Más grande" title="Más grande (⌘])"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button>
+    </div>
+  </div>
+  <div class="grp g-fmt">
+    <button class="tb" type="button" data-cmd="bold" aria-label="Negrita" title="Negrita (⌘B)" aria-pressed="false"><b class="gl">N</b></button>
+    <button class="tb" type="button" data-cmd="italic" aria-label="Cursiva" title="Cursiva (⌘I)" aria-pressed="false"><i class="gl serif">K</i></button>
+    <button class="tb" type="button" data-cmd="underline" aria-label="Subrayado" title="Subrayado (⌘U)" aria-pressed="false"><u class="gl">S</u></button>
+    <button class="tb" type="button" data-cmd="strikeThrough" aria-label="Tachado" title="Tachado (⇧⌘X)" aria-pressed="false"><s class="gl">ab</s></button>
+    <button class="tb" type="button" id="colorBtn" aria-haspopup="menu" aria-label="Color de letra" title="Color de letra"><span class="gl">A</span><i class="bar" id="colorBar"></i></button>
+    <button class="tb" type="button" id="markBtn" aria-haspopup="menu" aria-label="Resaltar" title="Resaltar"><svg viewBox="0 0 24 24"><path d="M14 4l6 6-8 8H6v-6z"/><path d="M4 21h8" /></svg><i class="bar" id="markBar"></i></button>
+  </div>
+  <div class="grp">
+    <button class="tb" type="button" id="alignBtn" aria-haspopup="menu" aria-label="Alinear" title="Alinear"><svg viewBox="0 0 24 24" id="alignIc"><path d="M4 6h16M4 10h10M4 14h16M4 18h10"/></svg></button>
+    <button class="tb" type="button" data-cmd="insertUnorderedList" aria-label="Viñetas" title="Viñetas (⇧⌘8)" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="5" cy="7" r="1.3" class="fill"/><circle cx="5" cy="12" r="1.3" class="fill"/><circle cx="5" cy="17" r="1.3" class="fill"/><path d="M10 7h10M10 12h10M10 17h10"/></svg></button>
+    <button class="tb" type="button" data-cmd="insertOrderedList" aria-label="Numeración" title="Numeración (⇧⌘7)" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M10 7h10M10 12h10M10 17h10"/><text x="2.6" y="9" class="tx">1</text><text x="2.6" y="14.2" class="tx">2</text><text x="2.6" y="19.4" class="tx">3</text></svg></button>
+    <button class="tb" type="button" data-cmd="outdent" aria-label="Menos sangría" title="Menos sangría (⇧Tab)"><svg viewBox="0 0 24 24"><path d="M11 6h9M11 10h9M11 14h9M4 18h16M7 9l-3 3 3 3"/></svg></button>
+    <button class="tb" type="button" data-cmd="indent" aria-label="Más sangría" title="Más sangría (Tab)"><svg viewBox="0 0 24 24"><path d="M11 6h9M11 10h9M11 14h9M4 18h16M4 9l3 3-3 3"/></svg></button>
+    <button class="tb" type="button" id="spacingBtn" aria-haspopup="menu" aria-label="Interlineado" title="Interlineado"><svg viewBox="0 0 24 24"><path d="M11 6h9M11 12h9M11 18h9M5 5v14M3 7l2-2 2 2M3 17l2 2 2-2"/></svg></button>
+  </div>
+  <div class="grp">
+    <button class="tb drop" type="button" id="insertBtn" aria-haspopup="menu" title="Insertar"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Insertar</span></button>
+    <button class="tb" type="button" id="tableBtn" aria-haspopup="menu" aria-label="Tabla" title="Tabla" hidden><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="1.5"/><path d="M4 10h16M4 14.5h16M10 5v14"/></svg><span>Tabla</span></button>
+    <button class="tb" type="button" data-cmd="clear" aria-label="Quitar formato" title="Quitar formato (⌘\)"><svg viewBox="0 0 24 24"><path d="M6 5h12M12 5l-3 14M4 20l16-16" /></svg></button>
+  </div>
+</div>
+
+<div class="findbar" id="findbar" hidden>
+  <div class="frow">
+    <input type="search" id="findQ" placeholder="Buscar en el documento" aria-label="Buscar en el documento" autocomplete="off">
+    <span class="fcount num" id="findCount"></span>
+    <button class="tb" type="button" id="findPrev" aria-label="Anterior" title="Anterior (⇧Intro)"><svg viewBox="0 0 24 24"><path d="M7 14l5-5 5 5"/></svg></button>
+    <button class="tb" type="button" id="findNext" aria-label="Siguiente" title="Siguiente (Intro)"><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></button>
+    <button class="tb" type="button" id="findRepTgl" aria-pressed="false" aria-label="Reemplazar" title="Reemplazar"><svg viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg></button>
+    <button class="tb" type="button" id="findClose" aria-label="Cerrar" title="Cerrar (Esc)"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="frow" id="repRow" hidden>
+    <input type="text" id="repQ" placeholder="Reemplazar por" aria-label="Reemplazar por" autocomplete="off">
+    <button class="btn sec slim" type="button" id="repOne">Reemplazar</button>
+    <button class="btn sec slim" type="button" id="repAll">Todos</button>
+  </div>
+  <div class="frow opts">
+    <label class="ck"><input type="checkbox" id="findCase"> Distinguir mayúsculas</label>
+    <label class="ck"><input type="checkbox" id="findWord"> Palabra entera</label>
+  </div>
+</div>
+
+</div>
+
+<main class="desk" id="desk">
+  <div class="zoomer" id="zoomer">
+    <div class="sheets" id="sheets" aria-hidden="true"></div>
+    <div id="doc" class="doc" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" aria-label="Documento" translate="no"><p><br></p></div>
+  </div>
+</main>
+
+<div class="imgbar" id="imgbar" hidden role="toolbar" aria-label="Imagen">
+  <button class="tb" type="button" data-img="25">25 %</button>
+  <button class="tb" type="button" data-img="50">50 %</button>
+  <button class="tb" type="button" data-img="75">75 %</button>
+  <button class="tb" type="button" data-img="100">100 %</button>
+  <span class="sep"></span>
+  <button class="tb" type="button" data-img="left" aria-label="A la izquierda" title="A la izquierda"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 10h10M4 14h16M4 18h10"/></svg></button>
+  <button class="tb" type="button" data-img="center" aria-label="Centrada" title="Centrada"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 10h10M4 14h16M7 18h10"/></svg></button>
+  <button class="tb" type="button" data-img="right" aria-label="A la derecha" title="A la derecha"><svg viewBox="0 0 24 24"><path d="M4 6h16M10 10h10M4 14h16M10 18h10"/></svg></button>
+  <span class="sep"></span>
+  <button class="tb danger" type="button" data-img="del" aria-label="Quitar imagen" title="Quitar imagen"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button>
+</div>
+
+<footer class="status">
+  <button class="st" type="button" id="pageInfo" title="Configurar página"><span class="num" id="pageNum">Página 1 de 1</span></button>
+  <button class="st" type="button" id="wordInfo" title="Recuento"><span class="num" id="wordNum">0 palabras</span></button>
+  <div class="zoom" role="group" aria-label="Zoom">
+    <button class="st ic" type="button" id="zoomOut" aria-label="Alejar" title="Alejar (⌘−)"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
+    <button class="st num" type="button" id="zoomLbl" title="Ajustar al ancho">100 %</button>
+    <button class="st ic" type="button" id="zoomIn" aria-label="Acercar" title="Acercar (⌘+)"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button>
+  </div>
+</footer>
+
+<div class="toasts" id="toast" aria-live="polite"></div>
+<input type="file" id="openInput" accept=".folio,.docx,.odt,.html,.htm,.txt,.md,application/json,text/plain,text/html,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.oasis.opendocument.text" hidden>
+<input type="file" id="imgInput" accept="image/*" hidden>
+
+<!-- Ficha genérica: la rellenan los módulos -->
+<dialog id="dlg" aria-labelledby="dlgTitle"><form method="dialog" class="sheet" id="dlgBody"></form></dialog>
+
+<script src="vendor/jszip.min.js" defer></script>
+<script src="js/nucleo.js"></script>
+<script src="js/interfaz.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/paginas.js"></script>
+<script src="js/insertar.js"></script>
+<script src="js/buscar.js"></script>
+<script src="js/formatos.js"></script>
+<script src="js/archivo.js"></script>
+<script src="js/sobre.js"></script>
+<script src="js/arranque.js"></script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+"""Pruebas del editor en Chrome (Mac) y como iPhone. Uso: python3 pruebas/editor.py [url]"""
+import asyncio, sys
+from playwright.async_api import async_playwright
+URL = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8777/'
+fails = []
+def ok(c, msg): print(('✓ ' if c else '✗ ') + msg); c or fails.append(msg)
+async def run(pg, mod):
+    H = lambda: pg.evaluate("Ed.html()")
+    await pg.evaluate("Doc.reset({})"); await pg.click('#doc')
+    await pg.keyboard.type('Hola mundo')
+    await pg.keyboard.press('Shift+Home'); await pg.keyboard.press(mod+'+b')
+    ok('<b>Hola mundo</b>' in await H(), 'negrita con atajo')
+    await pg.evaluate("Ed.setSize(18)")
+    ok('font-size:18pt' in (await H()).replace(' ',''), 'tamaño 18 a lo elegido')
+    await pg.keyboard.press(mod+'+z'); await pg.keyboard.press(mod+'+z')
+    ok(await H() == '<p>Hola mundo</p>', 'deshacer dos veces: ' + await H())
+    await pg.keyboard.press(mod+'+Shift+z')
+    ok('<b>' in await H(), 'rehacer')
+    await pg.keyboard.press('End'); await pg.keyboard.press('Enter')
+    await pg.evaluate("Ed.setBlock('h2')"); await pg.keyboard.type('Título'); await pg.keyboard.press('Enter'); await pg.keyboard.type('normal')
+    h = await H(); import re; ok(re.search(r'<h2>(<b>)?Título(</b>)?</h2><p>(<b>)?normal', h) is not None, 'título y luego texto normal: ' + h[-80:])
+    await pg.evaluate("Insertar.table(2,2)"); await pg.wait_for_timeout(50)
+    await pg.keyboard.type('a'); await pg.keyboard.press('Tab'); await pg.keyboard.type('b'); await pg.keyboard.press('Tab'); await pg.keyboard.type('c'); await pg.keyboard.press('Tab'); await pg.keyboard.type('d'); await pg.keyboard.press('Tab'); await pg.keyboard.type('e')
+    rows = await pg.evaluate("$('table', ed).rows.length"); ok(rows == 3, f'Tab en la última celda añade fila ({rows})')
+    await pg.evaluate("Insertar.colOp('after')"); ok(await pg.evaluate("$('table', ed).rows[0].cells.length") == 3, 'añadir columna')
+    await pg.evaluate("Insertar.delRow()"); ok(await pg.evaluate("$('table', ed).rows.length") == 2, 'borrar fila')
+    await pg.evaluate("Insertar.headerRow()"); ok(await pg.evaluate("$$('th', ed).length") == 3, 'fila de encabezado')
+    await pg.evaluate("Insertar.delTable()"); ok(await pg.evaluate("!$('table', ed)"), 'borrar tabla')
+    # pegar desde Google Docs
+    await pg.evaluate("""() => { const dt = new DataTransfer(); dt.setData('text/html', '<meta charset="utf-8"><b style="font-weight:normal;" id="docs-internal-guid-x"><p dir="ltr" style="line-height:1.38;margin-top:0pt"><span style="font-size:11pt;font-family:Arial;color:#000000;font-weight:700;">Pegado</span><span style="font-size:11pt;font-family:Arial;color:#000000;"> de Docs</span></p></b><script>alert(1)</script><img src=x onerror=alert(2)>'); dt.setData('text/plain','Pegado de Docs'); ed.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); }""")
+    h = await H(); ok('Pegado' in h and 'script' not in h and 'onerror' not in h and 'docs-internal' not in h, 'pegar limpio desde Google Docs')
+    ok('font-weight:bold' in h.replace(' ','') or '<b>' in h, 'la negrita pegada se mantiene')
+    # listas
+    await pg.evaluate("Doc.reset({ html: '<p>uno</p><p>dos</p><p>tres</p>' })")
+    await pg.evaluate("""() => { const r = document.createRange(); r.setStart(ed.children[0].firstChild, 0); r.setEnd(ed.children[2].firstChild, 2); ed.focus(); getSelection().removeAllRanges(); getSelection().addRange(r); }""")
+    await pg.evaluate("Ed.exec('insertOrderedList')")
+    ok(await H() == '<ol><li>uno</li><li>dos</li><li>tres</li></ol>', 'numerar tres párrafos: ' + await H())
+    await pg.evaluate("""() => { const li = $$('li', ed)[1]; const r = document.createRange(); r.setStart(li.firstChild, 1); r.collapse(true); getSelection().removeAllRanges(); getSelection().addRange(r); }""")
+    await pg.keyboard.press('Tab')
+    ok(await H() == '<ol><li>uno<ol><li>dos</li></ol></li><li>tres</li></ol>', 'Tab baja un nivel: ' + await H())
+    await pg.keyboard.press('Shift+Tab')
+    ok(await H() == '<ol><li>uno</li><li>dos</li><li>tres</li></ol>', 'Mayús+Tab sube: ' + await H())
+    await pg.evaluate("Ed.exec('insertOrderedList')")
+    ok(await H() == '<ol><li>uno</li></ol><p>dos</p><ol><li>tres</li></ol>', 'quitar número a uno: ' + await H())
+    # buscar
+    await pg.evaluate("Doc.reset({ html: '<p>La canción y la CANCIÓN y cancionero</p>' })")
+    await pg.evaluate("Buscar.show(true)"); await pg.fill('#findQ', 'cancion'); await pg.wait_for_timeout(50)
+    ok(await pg.inner_text('#findCount') == '1 de 3', 'buscar sin acentos ni mayúsculas')
+    await pg.check('#findWord'); await pg.wait_for_timeout(50)
+    ok((await pg.inner_text('#findCount')).endswith('de 2'), 'palabra entera')
+    await pg.fill('#repQ', 'copla'); await pg.click('#repAll')
+    ok('La copla y la copla y cancionero' in await H(), 'reemplazar todos')
+    await pg.evaluate("Hist.undo()"); ok('canción' in await H(), 'deshacer el reemplazo de golpe')
+    await pg.evaluate("Buscar.hide()")
+    # salto de página
+    await pg.evaluate("Pag.view='pagina'; Pag.apply(); Doc.reset({ html: '<p>a</p><hr class=\"salto\"><p>b</p>' })"); await pg.wait_for_timeout(100)
+    ok(await pg.evaluate("Pag.pages") == 2, 'salto de página → 2 hojas')
+    ok('data-pb' not in await H() and 'margin-top' not in await H(), 'lo guardado no lleva los empujones de las hojas')
+    # sucio / guardado
+    ok(not await pg.evaluate("Doc.dirty"), 'recién abierto: sin cambios')
+    await pg.click('#doc'); await pg.keyboard.type('x'); await pg.wait_for_timeout(400)
+    ok(await pg.evaluate("Doc.dirty"), 'al escribir: sin guardar')
+    await pg.evaluate("Doc.write('folio')"); await pg.wait_for_timeout(300)
+    ok(not await pg.evaluate("Doc.dirty") and 'Guardado' in await pg.inner_text('#docState'), 'al guardar: guardado')
+async def main():
+    async with async_playwright() as p:
+        b = await p.chromium.launch()
+        for name, opts, mod in [('Mac', dict(viewport={'width': 1280, 'height': 900}), 'Control'), ('iPhone', p.devices['iPhone 13'], 'Control')]:
+            print('—', name)
+            ctx = await b.new_context(accept_downloads=True, **opts); pg = await ctx.new_page()
+            errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+            await pg.goto(URL); await pg.wait_for_timeout(400)
+            await run(pg, mod)
+            ok(not errs, 'sin errores: ' + '; '.join(errs))
+            await ctx.close()
+        await b.close()
+    print('TODO ✓' if not fails else f'{len(fails)} FALLOS')
+asyncio.run(main())
