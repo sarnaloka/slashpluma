@@ -1,6 +1,6 @@
 {
-  "name": "Folio",
-  "short_name": "Folio",
+  "name": "/pluma",
+  "short_name": "/pluma",
   "description": "Procesador de textos sin conexión, de la familia /23",
   "lang": "es",
   "start_url": "./",
@@ -15,7 +15,7 @@
   ],
   "file_handlers": [
     { "action": "./", "accept": {
-      "application/x-folio+json": [".folio"],
+      "application/x-pluma+json": [".pluma"],
       "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [".docx"],
       "application/vnd.oasis.opendocument.text": [".odt"]
     } }

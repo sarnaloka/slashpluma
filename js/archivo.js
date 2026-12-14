@@ -1,10 +1,10 @@
-/* Folio · Archivo: nuevo, abrir, guardar y guardar como, como un programa de siempre.
+/* /pluma · Archivo: nuevo, abrir, guardar y guardar como, como un programa de siempre.
    Guardar = bajar el archivo (o escribirlo en su sitio, si el navegador deja elegir dónde).
-   Mientras escribes, Folio guarda una copia de seguridad en el dispositivo por si se cierra la app:
+   Mientras escribes, /pluma guarda una copia de seguridad en el dispositivo por si se cierra la app:
    eso no es «guardar», es para no perder nada. El documento solo está guardado cuando tienes el archivo. */
 
 const KINDS = {
-  folio: { ext: 'folio', label: 'Folio', desc: 'El formato de Folio: se guarda todo tal cual.', mime: APP.mime },
+  pluma: { ext: 'pluma', label: '/pluma', desc: 'El formato de /pluma: se guarda todo tal cual.', mime: APP.mime },
   docx: { ext: 'docx', label: 'Word', desc: 'Para abrirlo en Word, Pages o Google Docs.', mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' },
   odt: { ext: 'odt', label: 'LibreOffice', desc: 'El formato abierto de LibreOffice y OpenOffice.', mime: 'application/vnd.oasis.opendocument.text' },
 };
@@ -18,7 +18,7 @@ const Doc = {
 
   info(){ return { name: this.name, page: Pag.page, base: this.base, dims: Pag.dims(), html: Ed.html() }; },
   applyBase(){ ed.style.fontFamily = fontStack(this.base.font); ed.style.fontSize = this.base.size + 'pt'; },
-  setName(n){ this.name = (n || '').trim() || 'Documento sin título'; $('#docName').value = this.name; document.title = this.name + ' · Folio'; },
+  setName(n){ this.name = (n || '').trim() || 'Documento sin título'; $('#docName').value = this.name; document.title = this.name + ' · /pluma'; },
   fileName(kind){ return this.name.replace(/[\\/:*?"<>|#&'%]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120) + '.' + KINDS[kind].ext; },
 
   /* ---------- Estado ---------- */
@@ -65,7 +65,7 @@ const Doc = {
     if (!(await this.guard())) return;
     if (window.showOpenFilePicker && matchMedia('(pointer:fine)').matches){
       try {
-        const [h] = await showOpenFilePicker({ types: [{ description: 'Documentos', accept: { 'application/octet-stream': ['.folio', '.docx', '.odt', '.txt', '.md', '.html', '.htm'] } }], excludeAcceptAllOption: false });
+        const [h] = await showOpenFilePicker({ types: [{ description: 'Documentos', accept: { 'application/octet-stream': ['.pluma', '.docx', '.odt', '.txt', '.md', '.html', '.htm'] } }], excludeAcceptAllOption: false });
         const f = await h.getFile(); return this.load(f, h);
       } catch(e){ if (e.name === 'AbortError') return; }
     }
@@ -75,7 +75,7 @@ const Doc = {
     const ext = (file.name.split('.').pop() || '').toLowerCase(), base = file.name.replace(/\.[^.]+$/, '');
     try {
       let r, kind = null;
-      if (ext === 'folio' || file.type === APP.mime){ const j = JSON.parse(await file.text()); if (!j || typeof j.html !== 'string') throw new Error('x'); r = { html: j.html, page: j.pagina, base: j.letra, name: j.titulo || base }; kind = 'folio'; }
+      if (ext === 'pluma' || file.type === APP.mime){ const j = JSON.parse(await file.text()); if (!j || typeof j.html !== 'string') throw new Error('x'); r = { html: j.html, page: j.pagina, base: j.letra, name: j.titulo || base }; kind = 'pluma'; }
       else if (ext === 'docx'){ await libs(); r = await Fmt.fromDocx(await file.arrayBuffer()); kind = 'docx'; }
       else if (ext === 'odt'){ await libs(); r = await Fmt.fromOdt(await file.arrayBuffer()); kind = 'odt'; }
       else if (ext === 'doc') throw new Error('Los .doc antiguos de Word no se pueden abrir. Guárdalo antes como .docx.');
@@ -99,7 +99,7 @@ const Doc = {
   },
   saveAs(){
     return new Promise(res => {
-      const b = openSheet({ title: 'Guardar como', lead: `Elige el formato. Se guarda con el nombre «${esc(this.name)}».`, html: `<div class="fmts">${Object.entries(KINDS).map(([k, v]) => `<button type="button" class="fmt${k === 'folio' ? '' : ' alt'}" data-k="${k}"><span class="ext">.${v.ext}</span><span><b>${v.label}</b><span class="d">${v.desc}</span></span></button>`).join('')}</div>
+      const b = openSheet({ title: 'Guardar como', lead: `Elige el formato. Se guarda con el nombre «${esc(this.name)}».`, html: `<div class="fmts">${Object.entries(KINDS).map(([k, v]) => `<button type="button" class="fmt${k === 'pluma' ? '' : ' alt'}" data-k="${k}"><span class="ext">.${v.ext}</span><span><b>${v.label}</b><span class="d">${v.desc}</span></span></button>`).join('')}</div>
         <p class="help">${window.showSaveFilePicker && matchMedia('(pointer:fine)').matches ? 'Luego eliges la carpeta.' : 'Se descarga el archivo; en el iPhone eliges dónde dejarlo (por ejemplo, «Guardar en Archivos»).'}</p>
         <div class="btns"><button class="btn sec" value="cancel">Cancelar</button></div>` });
       let chosen = null;
@@ -140,7 +140,7 @@ const Doc = {
   },
   async build(kind){
     const info = this.info();
-    if (kind === 'folio') return new Blob([JSON.stringify({ app: 'Folio', formato: 1, titulo: info.name, pagina: info.page, letra: info.base, html: info.html, guardado: new Date().toISOString() })], { type: APP.mime });
+    if (kind === 'pluma') return new Blob([JSON.stringify({ app: '/pluma', formato: 1, titulo: info.name, pagina: info.page, letra: info.base, html: info.html, guardado: new Date().toISOString() })], { type: APP.mime });
     await libs();
     return kind === 'docx' ? Fmt.toDocx(info) : Fmt.toOdt(info);
   },
@@ -186,5 +186,5 @@ addEventListener('drop', async e => {
   if (f.type.startsWith('image/')) return Insertar.imageFile(f);
   if (await Doc.guard()) Doc.load(f);
 });
-/* Abrir con Folio desde el sistema (PWA instalada en el ordenador) */
+/* Abrir con /pluma desde el sistema (PWA instalada en el ordenador) */
 if ('launchQueue' in window) launchQueue.setConsumer(async p => { const h = p.files?.[0]; if (h && await Doc.guard()) Doc.load(await h.getFile(), h); });

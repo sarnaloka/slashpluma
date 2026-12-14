@@ -1,4 +1,4 @@
-/* Folio · Editor: el documento, sus órdenes de formato, deshacer y pegar.
+/* /pluma · Editor: el documento, sus órdenes de formato, deshacer y pegar.
    El texto vive en un contenteditable (#doc). Deshacer es propio: el del navegador se pierde con los cambios
    que hacemos por código (tablas, imágenes, páginas), y así funciona igual en el iPhone y en el Mac. */
 const ed = $('#doc');
@@ -335,7 +335,7 @@ ed.addEventListener('drop', e => {
 });
 
 /* ---------- Limpiar HTML de fuera (pegar, abrir archivos) ----------
-   Solo deja lo que Folio sabe guardar: nada de scripts, clases raras ni atributos de eventos. */
+   Solo deja lo que /pluma sabe guardar: nada de scripts, clases raras ni atributos de eventos. */
 const OK_TAGS = new Set('P H1 H2 H3 H4 BLOCKQUOTE PRE UL OL LI TABLE THEAD TBODY TFOOT TR TD TH COLGROUP COL B STRONG I EM U S DEL STRIKE SUB SUP A SPAN BR IMG HR CODE MARK'.split(' '));
 const MAP_TAGS = { H5: 'H4', H6: 'H4', DIV: 'P', SECTION: 'P', ARTICLE: 'P', HEADER: 'P', FOOTER: 'P', MAIN: 'P', ASIDE: 'P', NAV: 'P', DT: 'P', DD: 'P', FIGURE: 'P', FIGCAPTION: 'P', CENTER: 'P', INS: 'U', FONT: 'SPAN', BIG: 'SPAN', SMALL: 'SPAN', TT: 'CODE', KBD: 'CODE', LABEL: 'SPAN', ABBR: 'SPAN', CITE: 'I', Q: 'SPAN', DL: 'P' };
 const OK_STYLE = ['color', 'background-color', 'font-size', 'font-family', 'font-weight', 'font-style', 'text-decoration', 'text-decoration-line', 'text-align', 'line-height', 'margin-left', 'margin-bottom', 'width', 'vertical-align', 'text-indent'];

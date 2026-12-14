@@ -1,4 +1,4 @@
-/* Folio · Páginas: la hoja (tamaño, orientación, márgenes), cortar el texto en páginas, zoom y la vista móvil.
+/* /pluma · Páginas: la hoja (tamaño, orientación, márgenes), cortar el texto en páginas, zoom y la vista móvil.
    El texto es un solo bloque continuo; para que parezcan hojas separadas, el bloque que no cabe al final de una
    hoja se empuja a la siguiente con un margen (que no se guarda). Al imprimir o exportar se corta de verdad. */
 const PAPER = { A4: [210, 297], Carta: [215.9, 279.4], Oficio: [215.9, 355.6], A5: [148, 210] };

@@ -1,5 +1,5 @@
-/* Folio · Núcleo: atajos, preferencias guardadas, tema y avisos. Lo usan todos los demás archivos. */
-const APP = { nombre: 'Folio', ext: 'folio', mime: 'application/x-folio+json' };
+/* /pluma · Núcleo: atajos, preferencias guardadas, tema y avisos. Lo usan todos los demás archivos. */
+const APP = { nombre: '/pluma', ext: 'pluma', mime: 'application/x-pluma+json' };
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -12,8 +12,8 @@ const px2mm = px => px * 25.4 / 96;
 
 /* Preferencias de la app (no el documento: el documento solo se guarda cuando tú lo descargas) */
 const Pref = {
-  get(k, d){ try { const v = localStorage.getItem('folio.' + k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } },
-  set(k, v){ try { localStorage.setItem('folio.' + k, JSON.stringify(v)); } catch(e){} },
+  get(k, d){ try { const v = localStorage.getItem('pluma.' + k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem('pluma.' + k, JSON.stringify(v)); } catch(e){} },
 };
 
 /* ---------- Tema: Automático, Claro, Oscuro (y uno escondido) ---------- */
@@ -60,7 +60,7 @@ function hace(t){
 /* Almacén pequeño en IndexedDB para la copia de recuperación (las imágenes no caben en localStorage) */
 const IDB = {
   db: null,
-  open(){ return this.db || (this.db = new Promise((ok, ko) => { const r = indexedDB.open('folio', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); })); },
+  open(){ return this.db || (this.db = new Promise((ok, ko) => { const r = indexedDB.open('pluma', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); })); },
   async get(k){ try { const db = await this.open(); return await new Promise((ok, ko) => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => ok(q.result); q.onerror = () => ko(q.error); }); } catch(e){ return undefined; } },
   async set(k, v){ try { const db = await this.open(); await new Promise((ok, ko) => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = ok; t.onerror = () => ko(t.error); }); return true; } catch(e){ return false; } },
   async del(k){ try { const db = await this.open(); await new Promise(ok => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').delete(k); t.oncomplete = ok; t.onerror = ok; }); } catch(e){} },

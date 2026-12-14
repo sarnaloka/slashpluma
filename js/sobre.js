@@ -1,18 +1,18 @@
-/* Folio · Sobre Folio, novedades, apariencia y atajos */
+/* /pluma · Sobre /pluma, novedades, apariencia y atajos */
 const APP_VERSION = '1.0.0', APP_DATE = '2026-12-14';
 /* Cada versión: nuevo (lo que no había), mejor (lo que ya había y ahora va mejor), arreglado (fallos corregidos) */
 const CHANGELOG = [
   { v: '1.0.0', d: 'diciembre de 2026',
-    nuevo: ['Folio: un procesador de textos que funciona sin conexión, en el iPhone y en el ordenador, con el mismo diseño que /23.',
+    nuevo: ['/pluma: un procesador de textos que funciona sin conexión, en el iPhone y en el ordenador, con el mismo diseño que /23.',
       'Hojas de verdad: A4, Carta, Oficio o A5, en vertical o en horizontal, con sus márgenes, saltos de página y número de página. En el móvil, también una vista que ajusta el texto a la pantalla.',
       'Formato: estilos de párrafo (títulos, subtítulo, cita, código), letra, tamaño, negrita, cursiva, subrayado, tachado, color, resaltado, alineación, interlineado, viñetas, numeración y sangría.',
       'Tablas: con filas y columnas que añades o quitas, encabezado y Tab para ir de celda en celda.',
       'Imágenes: desde el carrete o arrastrándolas; se reducen solas para que el documento no pese, y eliges su tamaño y su lado.',
       'Enlaces, símbolos, fecha de hoy y línea horizontal.',
       'Buscar y reemplazar, sin distinguir acentos si no quieres, y recuento de palabras y caracteres.',
-      'Abre y guarda documentos de Word (.docx) y de LibreOffice (.odt), además del formato propio de Folio. También abre .txt, .md y .html.',
+      'Abre y guarda documentos de Word (.docx) y de LibreOffice (.odt), además del formato propio de /pluma. También abre .txt, .md y .html.',
       'PDF: con «Imprimir o PDF», tal cual se ve en las hojas.',
-      'Si cierras la app sin guardar, al volver está todo donde lo dejaste. Y si tienes cambios sin guardar, Folio te lo pregunta antes de perderlos.',
+      'Si cierras la app sin guardar, al volver está todo donde lo dejaste. Y si tienes cambios sin guardar, /pluma te lo pregunta antes de perderlos.',
       'Modo oscuro y colores de acento, como en /23. Hay un tema escondido.'] },
 ];
 const SEEN_KEY = 'visto';
@@ -25,9 +25,9 @@ function chgHTML(list){
 const Sobre = {
   taps: 0,
   show(){
-    const b = openSheet({ label: 'Sobre Folio', html: `
-      <div class="about-hero"><img src="logo.svg" alt="" id="aboutLogo"><div><b>Folio</b><span>Versión ${APP_VERSION} · ${new Date(APP_DATE).toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' })}</span></div></div>
-      <p class="help" style="margin:0 0 12px">El procesador de textos de la familia /23. Todo se queda en tu dispositivo: Folio no tiene servidor y funciona sin conexión.</p>
+    const b = openSheet({ label: 'Sobre /pluma', html: `
+      <div class="about-hero"><img src="logo.svg" alt="" id="aboutLogo"><div><b>/pluma</b><span>Versión ${APP_VERSION} · ${new Date(APP_DATE).toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' })}</span></div></div>
+      <p class="help" style="margin:0 0 12px">El procesador de textos de la familia /23. Todo se queda en tu dispositivo: /pluma no tiene servidor y funciona sin conexión.</p>
       <div class="sec-t">Novedades</div>${chgHTML(CHANGELOG)}
       <div class="sec-t">Piezas de otros</div>
       <ul class="lic"><li><b>Figtree</b> y <b>Geist Mono</b>, las letras de la app (SIL Open Font License).</li><li><b>JSZip</b>, para leer y escribir .docx y .odt (licencia MIT).</li></ul>
@@ -44,7 +44,7 @@ const Sobre = {
     Pref.set(SEEN_KEY, APP_VERSION);
     if (!seen || seen === APP_VERSION) return;
     const c = CHANGELOG[0];
-    openSheet({ label: 'Novedades', html: `<div class="about-hero"><img src="logo.svg" alt=""><div><span>Novedades</span><b>Folio ${c.v}</b></div></div>${chgHTML([c])}<div class="btns"><button class="btn" value="ok">Seguir</button></div>` });
+    openSheet({ label: 'Novedades', html: `<div class="about-hero"><img src="logo.svg" alt=""><div><span>Novedades</span><b>/pluma ${c.v}</b></div></div>${chgHTML([c])}<div class="btns"><button class="btn" value="ok">Seguir</button></div>` });
   },
   apariencia(){
     const draw = () => {

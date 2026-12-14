@@ -1,4 +1,4 @@
-/* Folio · Buscar y reemplazar. Sin mayúsculas marcadas, tampoco distingue acentos: «cancion» encuentra «canción».
+/* /pluma · Buscar y reemplazar. Sin mayúsculas marcadas, tampoco distingue acentos: «cancion» encuentra «canción».
    Lo encontrado se resalta sin tocar el documento (Custom Highlight API); si el navegador no la tiene, se selecciona. */
 const Buscar = {
   hits: [], cur: -1, open: false,
@@ -20,7 +20,7 @@ const Buscar = {
     if (h){ const s = getSelection(); s.removeAllRanges(); s.addRange(h); }
     this.hits = []; this.cur = -1;
   },
-  clear(){ if (window.CSS && CSS.highlights){ CSS.highlights.delete('folio-find'); CSS.highlights.delete('folio-find-now'); } },
+  clear(){ if (window.CSS && CSS.highlights){ CSS.highlights.delete('pluma-find'); CSS.highlights.delete('pluma-find-now'); } },
 
   norm(s, cs){ if (cs) return s; let o = ''; for (const ch of s){ const n = ch.toLowerCase().normalize('NFD').replace(/\p{M}/gu, ''); o += n.length === ch.length ? n : ch.toLowerCase(); } return o; },
   run(keep){
@@ -54,8 +54,8 @@ const Buscar = {
     const c = $('#findCount');
     c.textContent = !this.q.value ? '' : this.hits.length ? `${this.cur + 1} de ${this.hits.length}` : 'Ninguno';
     if (window.CSS && CSS.highlights && window.Highlight){
-      CSS.highlights.set('folio-find', new Highlight(...this.hits));
-      if (this.hits[this.cur]) CSS.highlights.set('folio-find-now', new Highlight(this.hits[this.cur])); else CSS.highlights.delete('folio-find-now');
+      CSS.highlights.set('pluma-find', new Highlight(...this.hits));
+      if (this.hits[this.cur]) CSS.highlights.set('pluma-find-now', new Highlight(this.hits[this.cur])); else CSS.highlights.delete('pluma-find-now');
     }
     const h = this.hits[this.cur];
     if (h && scroll){

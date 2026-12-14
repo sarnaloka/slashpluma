@@ -1,4 +1,4 @@
-/* Folio · Arranque: une la barra, los menús y los atajos, y abre lo último. Va lo último. */
+/* /pluma · Arranque: une la barra, los menús y los atajos, y abre lo último. Va lo último. */
 
 /* Los botones de la barra no se quedan el foco: así no se pierde la selección y el teclado del iPhone no se cierra */
 $('#toolbar').addEventListener('pointerdown', e => { if (e.target.closest('.tb')) e.preventDefault(); });
@@ -50,10 +50,10 @@ function fileSheet(){
   const A = (id, t, d, key, path) => `<button type="button" class="act" data-a="${id}"><span class="ai">${ic(path)}</span><span><b>${t}</b>${d ? `<span class="d">${d}</span>` : ''}</span>${key ? `<span class="k">${key}</span>` : ''}</button>`;
   const b = openSheet({ title: 'Archivo', html: `<div class="acts">
     ${A('nuevo', 'Nuevo', '', '', 'M6 3h8l4 4v14H6zM14 3v4h4M12 11v6M9 14h6')}
-    ${A('abrir', 'Abrir…', 'Folio, Word, LibreOffice, texto', MOD + 'O', 'M3 7h6l2 2h10v10H3zM3 7V5h6')}
+    ${A('abrir', 'Abrir…', '/pluma, Word, LibreOffice, texto', MOD + 'O', 'M3 7h6l2 2h10v10H3zM3 7V5h6')}
     <hr>
     ${A('guardar', 'Guardar', Doc.kind ? `Como ${KINDS[Doc.kind].label} (.${KINDS[Doc.kind].ext})` : 'Eliges el formato la primera vez', MOD + 'S', 'M12 4v11M7 10l5 5 5-5M5 20h14')}
-    ${A('como', 'Guardar como…', 'Folio, Word o LibreOffice', '⇧' + MOD + 'S', 'M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6')}
+    ${A('como', 'Guardar como…', '/pluma, Word o LibreOffice', '⇧' + MOD + 'S', 'M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6')}
     ${A('pdf', 'Imprimir o PDF', 'Con las hojas tal cual', MOD + 'P', 'M7 9V3h10v6M7 17H4v-8h16v8h-3M7 14h10v7H7z')}
     <hr>
     ${A('pagina', 'Configurar página…', `${Pag.page.size}, ${Pag.page.orient === 'h' ? 'horizontal' : 'vertical'}`, '', 'M6 3h12v18H6zM9 7h6M9 11h6M9 15h4')}
@@ -76,7 +76,7 @@ $('#moreBtn').addEventListener('click', e => openMenu(e.currentTarget, [
   'sep',
   { label: 'Apariencia…', fn: () => Sobre.apariencia() },
   ...(matchMedia('(pointer:fine)').matches ? [{ label: 'Atajos de teclado', fn: () => Sobre.atajos() }] : []),
-  { label: 'Sobre Folio', fn: () => Sobre.show() },
+  { label: 'Sobre /pluma', fn: () => Sobre.show() },
 ], { label: 'Más', keyboard: kbd(e) }));
 
 /* ---------- Abajo ---------- */

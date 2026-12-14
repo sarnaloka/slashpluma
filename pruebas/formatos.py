@@ -1,4 +1,4 @@
-"""Prueba de formatos: monta un documento con todo, lo guarda como .folio/.docx/.odt, lo vuelve a abrir,
+"""Prueba de formatos: monta un documento con todo, lo guarda como .pluma/.docx/.odt, lo vuelve a abrir,
 y lo pasa por LibreOffice para ver que se abre bien. Uso: python3 pruebas/formatos.py [url]"""
 import asyncio, base64, sys, subprocess, pathlib, json
 from playwright.async_api import async_playwright
@@ -12,17 +12,17 @@ async def main():
         errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto(URL); await pg.wait_for_timeout(500)
         # imagen de prueba hecha en un canvas
-        html = await pg.evaluate("""(h) => { const c = document.createElement('canvas'); c.width = 400; c.height = 200; const g = c.getContext('2d'); g.fillStyle = '#ffcc33'; g.fillRect(0,0,400,200); g.fillStyle = '#1b2733'; g.font = 'bold 60px sans-serif'; g.fillText('Folio', 110, 120);
+        html = await pg.evaluate("""(h) => { const c = document.createElement('canvas'); c.width = 400; c.height = 200; const g = c.getContext('2d'); g.fillStyle = '#ffcc33'; g.fillRect(0,0,400,200); g.fillStyle = '#1b2733'; g.font = 'bold 60px sans-serif'; g.fillText('/pluma', 110, 120);
             return h.replace('<p>IMG</p>', '<p style="text-align:center"><img src="' + c.toDataURL('image/png') + '" style="width:50%"></p>'); }""", muestra)
         await pg.evaluate("h => { Doc.reset({ html: h, name: 'Muestra de formatos' }); }", html)
         await pg.wait_for_timeout(400)
         before = await pg.evaluate("() => Ed.text()")
         stats0 = await pg.evaluate("() => ({ h1: $$('h1', ed).length, li: $$('li', ed).length, td: $$('td,th', ed).length, img: $$('img', ed).length, a: $$('a', ed).length, salto: $$('hr.salto', ed).length })")
         await pg.screenshot(path=str(OUT / 'muestra-editor.png'))
-        for kind in ['folio', 'docx', 'odt']:
+        for kind in ['pluma', 'docx', 'odt']:
             b64 = await pg.evaluate("""async k => { const bl = await Doc.build(k); const buf = new Uint8Array(await bl.arrayBuffer()); let s = ''; for (let i = 0; i < buf.length; i += 32768) s += String.fromCharCode(...buf.subarray(i, i + 32768)); return btoa(s); }""", kind)
             f = OUT / f'muestra.{kind}'; f.write_bytes(base64.b64decode(b64))
-            # volver a abrirlo en Folio
+            # volver a abrirlo en /pluma
             r = await pg.evaluate("""async ([k, b64]) => { const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0)); const file = new File([bin], 'muestra.' + k); await Doc.load(file); await new Promise(r => setTimeout(r, 300));
                 return { text: Ed.text(), stats: { h1: $$('h1', ed).length, li: $$('li', ed).length, td: $$('td,th', ed).length, img: $$('img', ed).length, a: $$('a', ed).length, salto: $$('hr.salto', ed).length }, page: Pag.page, base: Doc.base, html: Ed.html().slice(0, 300) }; }""", [kind, b64])
             same = r['stats'] == stats0

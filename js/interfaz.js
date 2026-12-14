@@ -1,4 +1,4 @@
-/* Folio · Interfaz: menús propios, fichas (dialog) y preguntas. Sin menús del sistema, como en /23. */
+/* /pluma · Interfaz: menús propios, fichas (dialog) y preguntas. Sin menús del sistema, como en /23. */
 
 /* ---------- Menús ----------
    items: { label, key, checked, fn, danger, disabled, icon, style } · 'sep' · { h: 'Título' } · { el: HTMLElement }

@@ -1,4 +1,4 @@
-/* Folio · Insertar: tablas, imágenes, enlaces, saltos de página. Y lo que se hace con una tabla o una imagen ya puestas. */
+/* /pluma · Insertar: tablas, imágenes, enlaces, saltos de página. Y lo que se hace con una tabla o una imagen ya puestas. */
 const Insertar = {
   /* ---------- Menú Insertar ---------- */
   menu(btn, kb){
