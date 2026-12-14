@@ -1,7 +1,9 @@
 /* /pluma · Sobre /pluma, novedades, apariencia y atajos */
-const APP_VERSION = '1.1.0', APP_DATE = '2026-12-14';
+const APP_VERSION = '1.1.1', APP_DATE = '2026-12-14';
 /* Cada versión: nuevo (lo que no había), mejor (lo que ya había y ahora va mejor), arreglado (fallos corregidos) */
 const CHANGELOG = [
+  { v: '1.1.1', d: 'diciembre de 2026',
+    arreglado: ['«Buscar actualización» decía «Ya tienes la última versión» aunque hubiera una nueva, si el iPhone ya la había descargado al abrir la app. Ahora compara con la versión publicada y la abre.'] },
   { v: '1.1.0', d: 'diciembre de 2026',
     nuevo: ['Motor nuevo por dentro: /pluma escribe ahora con ProseMirror, el mismo motor libre que usan muchos editores profesionales. Va igual en el iPhone que en el Mac.',
       'Tablas: combinar y separar celdas, elegir varias celdas arrastrando, y cambiar el ancho de las columnas arrastrando su borde.',
@@ -83,17 +85,20 @@ const Sobre = {
   /* Buscar actualización: como en /23. Antes de recargar, deja tu documento a salvo en la copia de seguridad */
   async update(){
     const msg = t => { const m = $('#updMsg'); if (m) m.innerHTML = `<p class="upd-msg">${esc(t)}</p>`; };
-    if (!('serviceWorker' in navigator)){ msg('Este navegador se actualiza solo al recargar la página.'); return; }
-    const reg = await navigator.serviceWorker.getRegistration();
-    if (!reg){ msg('Recarga la página para tener la última versión.'); return; }
     msg('Buscando…');
-    try { await reg.update(); } catch(e){ msg('No hay conexión. Prueba más tarde.'); return; }
-    if (reg.installing || reg.waiting){
-      msg(Doc.dirty ? 'Hay una versión nueva. Se abre en un momento; lo que estás escribiendo sigue aquí, sin guardar.' : 'Hay una versión nueva. Se abre en un momento.');
-      await Copia.save(); Doc.reloading = true;
-      navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true });
-      setTimeout(() => location.reload(), 2500);
-    } else msg(`Ya tienes la última versión (${APP_VERSION}).`);
+    // La versión que hay publicada de verdad (sw.js lleva el número), sin cachés por medio
+    let remote = null;
+    try { const t = await (await fetch('sw.js?v=' + Date.now(), { cache: 'no-store' })).text(); remote = (t.match(/VERSION = 'pluma-([\d.]+)'/) || [])[1] || null; }
+    catch(e){ msg('No hay conexión. Prueba más tarde.'); return; }
+    const reg = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration() : null;
+    if (reg) try { await reg.update(); } catch(e){}
+    const nueva = (remote && remote !== APP_VERSION) || !!(reg && (reg.installing || reg.waiting));
+    if (!nueva){ msg(`Ya tienes la última versión (${APP_VERSION}).`); return; }
+    msg(`Hay una versión nueva${remote ? ' (' + remote + ')' : ''}. Se abre en un momento${Doc.dirty ? '; lo que estás escribiendo sigue aquí, sin guardar' : ''}.`);
+    await Copia.save(); Doc.reloading = true;
+    // Si la pieza nueva ya está puesta (lo hace sola al abrir la app), basta con recargar; si no, se recarga cuando entra
+    if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true });
+    setTimeout(() => location.reload(), reg && (reg.installing || reg.waiting) ? 2500 : 600);
   },
   /* Novedades: al entrar con una versión nueva, la de ahora y las que te hayas saltado */
   news(force){
