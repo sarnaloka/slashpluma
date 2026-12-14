@@ -58,12 +58,14 @@ function fileSheet(){
     <hr>
     ${A('pagina', 'Configurar página…', `${Pag.page.size}, ${Pag.page.orient === 'h' ? 'horizontal' : 'vertical'}`, '', 'M6 3h12v18H6zM9 7h6M9 11h6M9 15h4')}
     ${A('recuento', 'Recuento de palabras', '', '', 'M5 6h14M5 12h14M5 18h8')}
+    <hr>
+    ${A('sobre', 'Sobre /pluma', 'Versión ' + APP_VERSION + ' · buscar actualización', '', 'M12 8h.01M11 12h1v5h1M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z')}
   </div>
   <div class="btns"><button class="btn sec" value="cancel">Cerrar</button></div>` });
   b.querySelector('.acts').addEventListener('click', e => {
     const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
     closeSheet('ok');
-    setTimeout(() => ({ nuevo: () => Doc.nuevo(), abrir: () => Doc.abrir(), guardar: () => Doc.save(), como: () => Doc.saveAs(), pdf: () => Doc.pdf(), pagina: () => Pag.setup(), recuento: () => Sobre.recuento() })[a](), 280);
+    setTimeout(() => ({ nuevo: () => Doc.nuevo(), abrir: () => Doc.abrir(), guardar: () => Doc.save(), como: () => Doc.saveAs(), pdf: () => Doc.pdf(), pagina: () => Pag.setup(), recuento: () => Sobre.recuento(), sobre: () => Sobre.show('info') })[a](), 280);
   });
 }
 $('#fileBtn').addEventListener('click', fileSheet);
@@ -76,7 +78,7 @@ $('#moreBtn').addEventListener('click', e => openMenu(e.currentTarget, [
   'sep',
   { label: 'Apariencia…', fn: () => Sobre.apariencia() },
   ...(matchMedia('(pointer:fine)').matches ? [{ label: 'Atajos de teclado', fn: () => Sobre.atajos() }] : []),
-  { label: 'Sobre /pluma', fn: () => Sobre.show() },
+  { label: 'Sobre /pluma', fn: () => Sobre.show('info') },
 ], { label: 'Más', keyboard: kbd(e) }));
 
 /* ---------- Abajo ---------- */

@@ -1,7 +1,11 @@
 /* /pluma · Sobre /pluma, novedades, apariencia y atajos */
-const APP_VERSION = '1.0.0', APP_DATE = '2026-12-14';
+const APP_VERSION = '1.0.1', APP_DATE = '2026-12-14';
 /* Cada versión: nuevo (lo que no había), mejor (lo que ya había y ahora va mejor), arreglado (fallos corregidos) */
 const CHANGELOG = [
+  { v: '1.0.1', d: 'diciembre de 2026',
+    nuevo: ['«Sobre /pluma», como en /23: la versión, quién la ha hecho, las novedades y lo que se ha usado para hacerla.',
+      '«Buscar actualización»: si hay una versión nueva, se abre al momento. Lo que estés escribiendo no se pierde.',
+      'Al entrar con una versión nueva te enseña qué ha cambiado.'] },
   { v: '1.0.0', d: 'diciembre de 2026',
     nuevo: ['/pluma: un procesador de textos que funciona sin conexión, en el iPhone y en el ordenador, con el mismo diseño que /23.',
       'Hojas de verdad: A4, Carta, Oficio o A5, en vertical o en horizontal, con sus márgenes, saltos de página y número de página. En el móvil, también una vista que ajusta el texto a la pantalla.',
@@ -24,14 +28,39 @@ function chgHTML(list){
 
 const Sobre = {
   taps: 0,
-  show(){
+  /* Sobre /pluma: Información (con «Buscar actualización», como en /23), Novedades y Hecho con */
+  tab: 'info',
+  async show(tab){
+    if (tab) this.tab = tab;
+    const kb = await this.usedKB();
+    const T = [['info', 'Información'], ['nov', 'Novedades'], ['hecho', 'Hecho con']];
     const b = openSheet({ label: 'Sobre /pluma', html: `
-      <div class="about-hero"><img src="logo.svg" alt="" id="aboutLogo"><div><b>/pluma</b><span>Versión ${APP_VERSION} · ${new Date(APP_DATE).toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' })}</span></div></div>
-      <p class="help" style="margin:0 0 12px">El procesador de textos de la familia /23. Todo se queda en tu dispositivo: /pluma no tiene servidor y funciona sin conexión.</p>
-      <div class="sec-t">Novedades</div>${chgHTML(CHANGELOG)}
-      <div class="sec-t">Piezas de otros</div>
-      <ul class="lic"><li><b>Figtree</b> y <b>Geist Mono</b>, las letras de la app (SIL Open Font License).</li><li><b>JSZip</b>, para leer y escribir .docx y .odt (licencia MIT).</li></ul>
-      <div class="btns"><button class="btn" value="ok">Cerrar</button></div>` });
+      <div class="about-hero"><img src="logo.svg" alt="" id="aboutLogo"><div><b>Sobre /pluma</b><span>Versión ${APP_VERSION} · ${new Date(APP_DATE + 'T12:00').toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' })}</span></div></div>
+      <div class="pills ab-tabs" role="tablist" aria-label="Apartados">${T.map(([k, l]) => `<button type="button" class="pill" role="tab" data-tab="${k}" aria-checked="${this.tab === k}" aria-selected="${this.tab === k}">${l}</button>`).join('')}</div>
+      <div data-ab="info">
+        <dl class="kv about-kv">
+          <dt>Creadora</dt><dd>sarnaloka</dd>
+          <dt>Código</dt><dd><a href="https://github.com/sarnaloka/slashpluma" target="_blank" rel="noopener">github.com/sarnaloka/slashpluma</a></dd>
+          <dt>Funciona en</dt><dd>iPhone, Mac y cualquier navegador actual, también sin conexión</dd>
+        </dl>
+        <div class="btns"><button class="btn" type="button" id="updBtn">Buscar actualización</button></div>
+        <div id="updMsg" role="status"></div>
+        <div class="sec-t">Tus documentos</div>
+        <p class="help" style="margin-top:0">Tus documentos no salen de aquí: /pluma no tiene cuentas ni servidores. Lo que hay en internet es el programa, no lo que escribes. Mientras escribes se guarda una copia de seguridad en este dispositivo, para no perder nada si se cierra la app; el documento solo está guardado de verdad cuando tienes el archivo.</p>
+        <dl class="kv about-kv"><dt>Copia de seguridad</dt><dd>${kb == null ? '—' : kb < 1024 ? Math.max(1, Math.round(kb)) + ' KB' : (kb / 1024).toFixed(1).replace('.', ',') + ' MB'}</dd></dl>
+      </div>
+      <div data-ab="nov">${chgHTML(CHANGELOG)}<div class="btns"><button class="btn sec" type="button" id="newsAgain">Ver la pantalla de novedades</button></div></div>
+      <div data-ab="hecho"><ul class="lic">
+        <li><b>JSZip</b>, para leer y escribir .docx y .odt · licencia MIT</li>
+        <li><b>Figtree</b>, la letra de la app · licencia SIL Open Font</li>
+        <li><b>Geist Mono</b>, las cifras · licencia SIL Open Font</li>
+      </ul><p class="help">Y de la familia /23: el diseño Coral, los temas y la manera de hacer las cosas.</p></div>
+      <div class="btns"><button class="btn sec" value="ok">Cerrar</button></div>` });
+    const paint = () => { b.querySelectorAll('[data-ab]').forEach(p => p.hidden = p.dataset.ab !== this.tab); b.querySelectorAll('[data-tab]').forEach(t => { t.setAttribute('aria-checked', String(t.dataset.tab === this.tab)); t.setAttribute('aria-selected', String(t.dataset.tab === this.tab)); }); };
+    paint();
+    b.querySelector('.ab-tabs').addEventListener('click', e => { const t = e.target.closest('[data-tab]'); if (t){ this.tab = t.dataset.tab; paint(); } });
+    b.querySelector('#updBtn').onclick = () => this.update();
+    b.querySelector('#newsAgain').onclick = () => this.news(true);
     b.querySelector('#aboutLogo').addEventListener('click', () => {
       if (++this.taps < 5) return;
       this.taps = 0; const t = Tema.get();
@@ -39,12 +68,34 @@ const Sobre = {
       Tema.set({ clasico: true, modo: 'clasico' }); toast('Has encontrado el tema Clásico. Lo tienes en Apariencia; toca el logo otra vez para volver.');
     });
   },
-  news(){
+  async usedKB(){ try { const c = await IDB.get('actual'); return c ? JSON.stringify(c).length * 2 / 1024 : 0; } catch(e){ return null; } },
+  /* Buscar actualización: como en /23. Antes de recargar, deja tu documento a salvo en la copia de seguridad */
+  async update(){
+    const msg = t => { const m = $('#updMsg'); if (m) m.innerHTML = `<p class="upd-msg">${esc(t)}</p>`; };
+    if (!('serviceWorker' in navigator)){ msg('Este navegador se actualiza solo al recargar la página.'); return; }
+    const reg = await navigator.serviceWorker.getRegistration();
+    if (!reg){ msg('Recarga la página para tener la última versión.'); return; }
+    msg('Buscando…');
+    try { await reg.update(); } catch(e){ msg('No hay conexión. Prueba más tarde.'); return; }
+    if (reg.installing || reg.waiting){
+      msg(Doc.dirty ? 'Hay una versión nueva. Se abre en un momento; lo que estás escribiendo sigue aquí, sin guardar.' : 'Hay una versión nueva. Se abre en un momento.');
+      await Copia.save(); Doc.reloading = true;
+      navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true });
+      setTimeout(() => location.reload(), 2500);
+    } else msg(`Ya tienes la última versión (${APP_VERSION}).`);
+  },
+  /* Novedades: al entrar con una versión nueva, la de ahora y las que te hayas saltado */
+  news(force){
     const seen = Pref.get(SEEN_KEY, null);
     Pref.set(SEEN_KEY, APP_VERSION);
-    if (!seen || seen === APP_VERSION) return;
-    const c = CHANGELOG[0];
-    openSheet({ label: 'Novedades', html: `<div class="about-hero"><img src="logo.svg" alt=""><div><span>Novedades</span><b>/pluma ${c.v}</b></div></div>${chgHTML([c])}<div class="btns"><button class="btn" value="ok">Seguir</button></div>` });
+    if (!force && (!seen || seen === APP_VERSION)) return;
+    const vn = v => v.split('.').map(Number).reduce((a, x) => a * 1000 + x, 0);
+    const [cur, ...rest] = CHANGELOG;
+    const older = force ? [] : rest.filter(c => seen && vn(c.v) > vn(seen));
+    openSheet({ label: 'Novedades', html: `<div class="about-hero"><img src="logo.svg" alt=""><div><span>Novedades</span><b>/pluma ${cur.v}</b></div></div>${chgHTML([cur])}
+      ${older.length ? `<p class="help">También desde la última vez que entraste:</p>` + older.map(c => `<details class="news-old"><summary>Versión ${c.v}</summary>${chgHTML([c])}</details>`).join('') : ''}
+      <div class="btns"><button class="btn sec" type="button" id="newsAll">Ver todas</button><button class="btn" value="ok">Seguir</button></div>` });
+    $('#newsAll').onclick = () => this.show('nov');
   },
   apariencia(){
     const draw = () => {

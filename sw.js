@@ -1,5 +1,5 @@
 // Cambia este número en cada versión (construir/version.py lo hace a la vez que js/sobre.js)
-const VERSION = 'pluma-1.0.0';
+const VERSION = 'pluma-1.0.1';
 const FILES = ['./', './index.html', './manifest.json', './logo.svg', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './css/app.css', './css/temas.css', './js/nucleo.js', './js/interfaz.js', './js/editor.js', './js/paginas.js', './js/insertar.js', './js/buscar.js', './js/formatos.js', './js/archivo.js', './js/sobre.js', './js/arranque.js', './vendor/jszip.min.js', './vendor/fuentes/fuentes.css', './vendor/fuentes/figtree-latin-400-normal.woff2', './vendor/fuentes/figtree-latin-ext-400-normal.woff2', './vendor/fuentes/figtree-latin-500-normal.woff2', './vendor/fuentes/figtree-latin-ext-500-normal.woff2', './vendor/fuentes/figtree-latin-600-normal.woff2', './vendor/fuentes/figtree-latin-ext-600-normal.woff2', './vendor/fuentes/geist-mono-latin-400-normal.woff2'];
 
 self.addEventListener('install', e => {

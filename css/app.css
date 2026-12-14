@@ -298,6 +298,13 @@ dialog[open]::backdrop{background:var(--veil)}
 @keyframes toastIn{from{opacity:0;transform:translateY(10px)}}
 
 /* Sobre */
+.ab-tabs{margin:4px 0 16px}
+.about-kv{grid-template-columns:auto 1fr;font-size:15px}
+.about-kv dd{text-align:left;font-family:var(--font-sans);overflow-wrap:anywhere}
+.about-kv a{color:var(--ink);text-decoration-color:var(--color-accent)}
+.upd-msg{margin:10px 0 0;padding:10px 12px;border-radius:var(--radius-ctl);background:var(--color-paper-2);box-shadow:var(--press-groove);font-size:15px}
+.news-old{border-top:1px solid var(--line);padding:8px 0}
+.news-old summary{cursor:pointer;font-weight:600}
 .about-hero{display:flex;align-items:center;gap:16px;margin:4px 0 12px}
 .about-hero img{width:72px;height:72px}
 .about-hero b{display:block;font-size:24px;letter-spacing:-0.02em}

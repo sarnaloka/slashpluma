@@ -175,7 +175,7 @@ Ed.onChange.push(k => { if (k === 'load') return; clearTimeout(checkT); checkT =
 $('#docName').addEventListener('change', e => { const old = Doc.name; Doc.setName(e.target.value); if (Doc.name !== old){ Doc.metaDirty = true; Doc.check(); Copia.schedule(); } });
 $('#docName').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === 'Escape'){ e.preventDefault(); if (e.key === 'Escape') e.target.value = Doc.name; e.target.blur(); Ed.focus(); } });
 $('#openInput').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) Doc.load(f); });
-addEventListener('beforeunload', e => { if (Doc.dirty){ Copia.save(); e.preventDefault(); e.returnValue = ''; } });
+addEventListener('beforeunload', e => { if (Doc.dirty && !Doc.reloading){ Copia.save(); e.preventDefault(); e.returnValue = ''; } });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') Copia.save(); });
 setInterval(() => Doc.state(), 30e3);
 /* Abrir arrastrando un archivo encima (ordenador) */
